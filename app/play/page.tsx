@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, X, ChevronLeft } from "lucide-react";
 import NumericPad from "@/components/NumericPad";
 import Figure from "@/components/Figure";
+import SortTask from "@/components/SortTask";
 import { useGameStore } from "@/lib/store";
 import { startSession, submitAnswer, finishSession } from "@/lib/api";
 import { celebrate, playCoin, playCorrect, playWrong } from "@/lib/effects";
@@ -28,6 +29,7 @@ function PlayInner() {
 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [numValue, setNumValue] = useState("");
+  const [sortOrder, setSortOrder] = useState<(number | string)[]>([]);
   const [phase, setPhase] = useState<"answering" | "feedback">("answering");
   const [result, setResult] = useState<SubmitAnswerResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -61,14 +63,29 @@ function PlayInner() {
   const q = questions[index];
   const total = questions.length;
 
+  // 並べ替え問題の図情報
+  const sortSpec =
+    q && q.format === "interactive"
+      ? ((q.assets as any)?.figure as
+          | { tiles: (number | string)[]; direction: "asc" | "desc"; unit?: string }
+          | undefined)
+      : undefined;
+
+  // 問題が変わったら並べ替えの初期順をセット
+  useEffect(() => {
+    if (sortSpec) setSortOrder([...sortSpec.tiles]);
+  }, [q?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onSubmit = useCallback(async () => {
     if (!q || !sessionId || submitting) return;
     const response =
       q.format === "mc"
         ? { option_id: selectedOption }
-        : { value: Number(numValue) };
+        : q.format === "interactive"
+          ? { order: sortOrder }
+          : { value: Number(numValue) };
     if (q.format === "mc" && selectedOption == null) return;
-    if (q.format !== "mc" && numValue === "") return;
+    if (q.format !== "mc" && q.format !== "interactive" && numValue === "") return;
 
     setSubmitting(true);
     try {
@@ -91,13 +108,14 @@ function PlayInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [q, sessionId, submitting, selectedOption, numValue, applySubmit, soundOn]);
+  }, [q, sessionId, submitting, selectedOption, numValue, sortOrder, applySubmit, soundOn]);
 
   const onNext = useCallback(async () => {
     if (index + 1 < total) {
       setIndex((i) => i + 1);
       setSelectedOption(null);
       setNumValue("");
+      setSortOrder([]);
       setResult(null);
       setCoinFx(null);
       setPhase("answering");
@@ -225,6 +243,14 @@ function PlayInner() {
               );
             })}
           </div>
+        ) : q.format === "interactive" ? (
+          <SortTask
+            order={sortOrder}
+            setOrder={setSortOrder}
+            direction={sortSpec?.direction ?? "asc"}
+            unit={sortSpec?.unit}
+            disabled={phase === "feedback"}
+          />
         ) : (
           <NumericPad
             value={numValue}
@@ -259,7 +285,11 @@ function PlayInner() {
             onClick={onSubmit}
             disabled={
               submitting ||
-              (q.format === "mc" ? selectedOption == null : numValue === "")
+              (q.format === "mc"
+                ? selectedOption == null
+                : q.format === "interactive"
+                  ? false
+                  : numValue === "")
             }
             className="btn-primary w-full text-lg"
           >

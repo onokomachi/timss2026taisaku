@@ -94,6 +94,39 @@ export default function ResultPage() {
         )}
       </motion.div>
 
+      {r.breakdown && r.breakdown.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="card mt-4 w-full p-5"
+        >
+          <p className="mb-3 text-sm font-extrabold text-slate-600">📊 ぶんやべつの けっか</p>
+          <div className="space-y-2.5">
+            {r.breakdown.map((b) => {
+              const pct = b.total ? Math.round((b.correct / b.total) * 100) : 0;
+              const color = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-rose-500";
+              return (
+                <div key={b.name}>
+                  <div className="mb-1 flex justify-between text-xs font-bold text-slate-500">
+                    <span>{b.name}</span>
+                    <span className="tabular-nums">
+                      {b.correct}/{b.total}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[11px] text-slate-400">
+            赤・黄のぶんやを れんしゅうすると、もっと高とくてんを ねらえるよ！
+          </p>
+        </motion.div>
+      )}
+
       <div className="mt-6 grid w-full grid-cols-2 gap-3">
         <Link href="/play?mode=challenge" className="btn-primary text-center">
           もう一回！

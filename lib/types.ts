@@ -44,6 +44,12 @@ export interface NewBadge {
   icon: string;
 }
 
+export interface AreaBreakdown {
+  name: string;
+  correct: number;
+  total: number;
+}
+
 export interface FinishSessionResult {
   score: number;
   correct_count: number;
@@ -54,6 +60,7 @@ export interface FinishSessionResult {
   total_score: number;
   level: number;
   new_badges: NewBadge[];
+  breakdown: AreaBreakdown[];
 }
 
 export interface Profile {
