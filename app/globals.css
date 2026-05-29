@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #4f46e5;
+  --color-brand: #4338ca;
   --color-brand-light: #6366f1;
   --color-accent: #f59e0b;
   --color-success: #10b981;
   --color-danger: #ef4444;
-  --font-rounded: "Hiragino Maru Gothic ProN", "Quicksand", "M PLUS Rounded 1c",
-    system-ui, sans-serif;
+  --font-rounded: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --font-display: "Baloo 2", "M PLUS Rounded 1c", system-ui, sans-serif;
 }
 
 :root {
@@ -20,31 +20,46 @@ body {
   padding: 0;
   font-family: var(--font-rounded);
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
+  /* モダンで落ち着いた、奥行きのある背景 */
   background:
-    radial-gradient(1200px 600px at 100% -10%, #e0e7ff 0%, transparent 55%),
-    radial-gradient(1000px 500px at -10% 0%, #fce7f3 0%, transparent 50%),
-    linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    radial-gradient(900px 500px at 90% -5%, rgba(99, 102, 241, 0.12), transparent 60%),
+    radial-gradient(800px 460px at -10% 5%, rgba(236, 72, 153, 0.10), transparent 55%),
+    linear-gradient(180deg, #fbfbfe 0%, #f3f4fb 100%);
   min-height: 100dvh;
-  color: #1e293b;
+  color: #0f172a;
 }
 
-/* 共通のカード */
+/* 数字はそろえて見やすく */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 共通カード：やわらかい影 + 細いリング */
 .card {
-  @apply rounded-3xl bg-white/80 backdrop-blur shadow-[0_10px_40px_-12px_rgba(79,70,229,0.25)] border border-white/60;
+  @apply rounded-3xl bg-white/90 backdrop-blur-sm border border-white/70;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -16px rgba(67, 56, 202, 0.28);
 }
 
 /* プライマリボタン */
 .btn-primary {
-  @apply rounded-2xl px-6 py-3 font-bold text-white shadow-lg transition-transform active:scale-95
-    disabled:opacity-50 disabled:active:scale-100;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  @apply rounded-2xl px-6 py-3.5 font-bold text-white transition-all active:scale-[0.97]
+    disabled:opacity-40 disabled:active:scale-100;
+  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+  box-shadow: 0 8px 20px -6px rgba(67, 56, 202, 0.55);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 10px 26px -6px rgba(67, 56, 202, 0.7);
 }
 
 .btn-ghost {
-  @apply rounded-2xl px-5 py-2.5 font-bold text-indigo-700 bg-white/70 border border-indigo-100
+  @apply rounded-2xl px-5 py-3 font-bold text-indigo-700 bg-white border border-indigo-100
     shadow-sm transition-transform active:scale-95;
 }
 
@@ -52,7 +67,10 @@ body {
   @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold;
 }
 
-/* スクロールバーを目立たなく */
+.font-display {
+  font-family: var(--font-display);
+}
+
 * {
   scrollbar-width: thin;
 }
