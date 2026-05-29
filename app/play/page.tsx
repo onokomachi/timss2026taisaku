@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, X, ChevronLeft } from "lucide-react";
 import NumericPad from "@/components/NumericPad";
+import Figure from "@/components/Figure";
+import SortTask from "@/components/SortTask";
 import { useGameStore } from "@/lib/store";
 import { startSession, submitAnswer, finishSession } from "@/lib/api";
 import { celebrate, playCoin, playCorrect, playWrong } from "@/lib/effects";
@@ -27,6 +29,7 @@ function PlayInner() {
 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [numValue, setNumValue] = useState("");
+  const [sortOrder, setSortOrder] = useState<(number | string)[]>([]);
   const [phase, setPhase] = useState<"answering" | "feedback">("answering");
   const [result, setResult] = useState<SubmitAnswerResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -60,14 +63,29 @@ function PlayInner() {
   const q = questions[index];
   const total = questions.length;
 
+  // 並べ替え問題の図情報
+  const sortSpec =
+    q && q.format === "interactive"
+      ? ((q.assets as any)?.figure as
+          | { tiles: (number | string)[]; direction: "asc" | "desc"; unit?: string }
+          | undefined)
+      : undefined;
+
+  // 問題が変わったら並べ替えの初期順をセット
+  useEffect(() => {
+    if (sortSpec) setSortOrder([...sortSpec.tiles]);
+  }, [q?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onSubmit = useCallback(async () => {
     if (!q || !sessionId || submitting) return;
     const response =
       q.format === "mc"
         ? { option_id: selectedOption }
-        : { value: Number(numValue) };
+        : q.format === "interactive"
+          ? { order: sortOrder }
+          : { value: Number(numValue) };
     if (q.format === "mc" && selectedOption == null) return;
-    if (q.format !== "mc" && numValue === "") return;
+    if (q.format !== "mc" && q.format !== "interactive" && numValue === "") return;
 
     setSubmitting(true);
     try {
@@ -90,13 +108,14 @@ function PlayInner() {
     } finally {
       setSubmitting(false);
     }
-  }, [q, sessionId, submitting, selectedOption, numValue, applySubmit, soundOn]);
+  }, [q, sessionId, submitting, selectedOption, numValue, sortOrder, applySubmit, soundOn]);
 
   const onNext = useCallback(async () => {
     if (index + 1 < total) {
       setIndex((i) => i + 1);
       setSelectedOption(null);
       setNumValue("");
+      setSortOrder([]);
       setResult(null);
       setCoinFx(null);
       setPhase("answering");
@@ -168,16 +187,22 @@ function PlayInner() {
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -30 }}
-          className="card mt-5 p-6"
+          className="mt-5 rounded-3xl bg-white p-6 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)] ring-1 ring-slate-100"
         >
-          <div className="mb-3 flex gap-1">
-            {Array.from({ length: q.difficulty }).map((_, i) => (
-              <span key={i} className="text-amber-400">★</span>
-            ))}
+          <div className="mb-3 flex items-center justify-between">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">
+              第 {index + 1} もん
+            </span>
+            <span className="flex gap-0.5" aria-label={`むずかしさ ${q.difficulty}`}>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <span key={i} className={i < q.difficulty ? "text-amber-400" : "text-slate-200"}>★</span>
+              ))}
+            </span>
           </div>
-          <p className="whitespace-pre-wrap text-xl font-bold leading-relaxed text-slate-800">
+          <p className="whitespace-pre-wrap text-xl font-semibold leading-relaxed tracking-wide text-slate-800">
             {q.stem_ja}
           </p>
+          {q.assets ? <Figure spec={q.assets} /> : null}
         </motion.div>
       </AnimatePresence>
 
@@ -218,6 +243,14 @@ function PlayInner() {
               );
             })}
           </div>
+        ) : q.format === "interactive" ? (
+          <SortTask
+            order={sortOrder}
+            setOrder={setSortOrder}
+            direction={sortSpec?.direction ?? "asc"}
+            unit={sortSpec?.unit}
+            disabled={phase === "feedback"}
+          />
         ) : (
           <NumericPad
             value={numValue}
@@ -252,7 +285,11 @@ function PlayInner() {
             onClick={onSubmit}
             disabled={
               submitting ||
-              (q.format === "mc" ? selectedOption == null : numValue === "")
+              (q.format === "mc"
+                ? selectedOption == null
+                : q.format === "interactive"
+                  ? false
+                  : numValue === "")
             }
             className="btn-primary w-full text-lg"
           >
