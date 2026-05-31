@@ -2,31 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Trophy, ShoppingBag, User } from "lucide-react";
+import { Home, BarChart3, Palette, User } from "lucide-react";
 
 const items = [
   { href: "/", label: "ホーム", icon: Home },
-  { href: "/leaderboard", label: "ランキング", icon: Trophy },
-  { href: "/shop", label: "ショップ", icon: ShoppingBag },
+  { href: "/leaderboard", label: "ランキング", icon: BarChart3 },
+  { href: "/shop", label: "テーマ", icon: Palette },
   { href: "/profile", label: "マイページ", icon: User },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-3">
-      <div className="flex items-center justify-around rounded-3xl bg-white/90 p-1.5 shadow-[0_-6px_30px_-10px_rgba(79,70,229,0.3)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-line)] bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-2xl items-center justify-around px-2 py-1.5">
         {items.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
               key={href}
               href={href}
-              className={`flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-colors ${
-                active ? "bg-indigo-100 text-indigo-700" : "text-slate-400"
+              className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors ${
+                active ? "text-[var(--color-accent)]" : "text-[var(--color-ink-3)]"
               }`}
             >
-              <Icon size={20} />
+              <Icon size={22} strokeWidth={active ? 2.4 : 2} />
               {label}
             </Link>
           );

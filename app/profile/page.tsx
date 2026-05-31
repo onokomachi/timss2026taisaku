@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Volume2, VolumeX, Pencil, Check } from "lucide-react";
+import { Pencil, Check } from "lucide-react";
 import Hud from "@/components/Hud";
 import BottomNav from "@/components/BottomNav";
+import Avatar from "@/components/Avatar";
+import BadgeIcon from "@/components/BadgeIcon";
 import { useGameStore } from "@/lib/store";
 import { updateProfileBasics } from "@/lib/api";
-import { avatarEmoji, BADGE_INFO } from "@/lib/catalog";
+import { BADGE_INFO } from "@/lib/catalog";
 import { xpInLevel, XP_PER_LEVEL } from "@/lib/types";
 
 export default function ProfilePage() {
@@ -36,31 +37,32 @@ export default function ProfilePage() {
 
   const allBadges = Object.keys(BADGE_INFO);
   const stats = [
-    { label: "コイン", value: profile.coins, icon: "🪙" },
-    { label: "レベル", value: profile.level, icon: "⭐" },
-    { label: "ごうけいスコア", value: profile.total_score, icon: "🎯" },
-    { label: "さいこう連続", value: profile.best_streak, icon: "🔥" },
+    { label: "コイン", value: profile.coins },
+    { label: "レベル", value: profile.level },
+    { label: "ごうけいスコア", value: profile.total_score },
+    { label: "さいこう連続", value: profile.best_streak },
   ];
 
   return (
-    <div className="mx-auto max-w-2xl pb-28">
+    <div className="mx-auto max-w-2xl pb-24">
       <Hud />
       <div className="px-5">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="card mt-2 flex flex-col items-center p-6"
-        >
-          <div className="text-6xl">{avatarEmoji(profile.avatar_id)}</div>
+        {/* プロフィール */}
+        <div className="card mt-2 flex flex-col items-center p-7">
+          <Avatar nickname={profile.nickname} themeId={profile.avatar_id} size={72} />
           {editing ? (
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-4 flex items-center gap-2">
               <input
                 value={name}
                 maxLength={20}
                 onChange={(e) => setName(e.target.value)}
-                className="rounded-xl border border-indigo-200 px-3 py-1.5 text-center font-bold outline-none"
+                className="field max-w-44 py-2 text-center text-base"
               />
-              <button onClick={saveName} className="rounded-xl bg-indigo-500 p-2 text-white">
+              <button
+                onClick={saveName}
+                aria-label="保存"
+                className="rounded-xl bg-[var(--color-accent)] p-2.5 text-white"
+              >
                 <Check size={18} />
               </button>
             </div>
@@ -70,29 +72,31 @@ export default function ProfilePage() {
                 setName(profile.nickname);
                 setEditing(true);
               }}
-              className="mt-3 flex items-center gap-2 text-xl font-extrabold text-slate-800"
+              className="mt-4 flex items-center gap-1.5 text-xl font-semibold text-[var(--color-ink)]"
             >
-              {profile.nickname} <Pencil size={15} className="text-slate-400" />
+              {profile.nickname}
+              <Pencil size={14} className="text-[var(--color-ink-3)]" />
             </button>
           )}
-          <p className="mt-1 text-sm text-slate-400">
-            レベル {profile.level}・つぎまで {XP_PER_LEVEL - xpInLevel(profile.xp)} XP
+          <p className="mt-1 text-sm text-[var(--color-ink-2)]">
+            レベル {profile.level}・つぎまで {XP_PER_LEVEL - xpInLevel(profile.xp)} ポイント
           </p>
-        </motion.div>
+        </div>
 
+        {/* スタッツ */}
         <div className="mt-4 grid grid-cols-2 gap-3">
           {stats.map((s) => (
-            <div key={s.label} className="card flex items-center gap-3 p-4">
-              <span className="text-3xl">{s.icon}</span>
-              <div>
-                <div className="text-xl font-extrabold text-slate-800 tabular-nums">{s.value}</div>
-                <div className="text-xs font-bold text-slate-400">{s.label}</div>
+            <div key={s.label} className="card p-4">
+              <div className="text-2xl font-semibold tabular-nums text-[var(--color-ink)]">
+                {s.value}
               </div>
+              <div className="mt-0.5 text-xs text-[var(--color-ink-2)]">{s.label}</div>
             </div>
           ))}
         </div>
 
-        <h2 className="mt-7 mb-3 text-lg font-extrabold text-slate-700">🎖️ バッジ</h2>
+        {/* バッジ */}
+        <h2 className="mt-8 mb-3 text-sm font-semibold text-[var(--color-ink-2)]">バッジ</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {allBadges.map((id) => {
             const earned = badges.includes(id);
@@ -100,33 +104,38 @@ export default function ProfilePage() {
             return (
               <div
                 key={id}
-                className={`card flex flex-col items-center p-4 text-center ${
-                  earned ? "" : "opacity-40 grayscale"
-                }`}
+                className={`card flex flex-col items-center p-4 text-center ${earned ? "" : "opacity-40"}`}
               >
-                <div className="text-4xl">{info.icon}</div>
-                <div className="mt-1 text-xs font-bold text-slate-700">{info.name}</div>
-                <div className="text-[10px] text-slate-400">{info.desc}</div>
+                <BadgeIcon
+                  name={info.icon}
+                  size={24}
+                  className={earned ? "text-[var(--color-accent)]" : "text-[var(--color-ink-3)]"}
+                />
+                <div className="mt-2 text-xs font-medium text-[var(--color-ink)]">{info.name}</div>
+                <div className="mt-0.5 text-[10px] leading-tight text-[var(--color-ink-3)]">
+                  {info.desc}
+                </div>
               </div>
             );
           })}
         </div>
 
-        <h2 className="mt-7 mb-3 text-lg font-extrabold text-slate-700">⚙️ せってい</h2>
+        {/* 設定 */}
+        <h2 className="mt-8 mb-3 text-sm font-semibold text-[var(--color-ink-2)]">設定</h2>
         <button
           onClick={toggleSound}
           className="card flex w-full items-center justify-between p-4"
         >
-          <span className="font-bold text-slate-700">こうかおん</span>
-          <span className={`pill ${soundOn ? "bg-emerald-100 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>
-            {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          <span className="font-medium text-[var(--color-ink)]">こうか音</span>
+          <span className="text-sm font-medium text-[var(--color-ink-2)]">
             {soundOn ? "オン" : "オフ"}
           </span>
         </button>
 
-        <p className="mt-8 text-center text-[11px] leading-relaxed text-slate-400">
-          ※ 問題は TIMSS 公式問題ではなく、公式の評価枠組みにもとづくオリジナル練習問題です。<br />
-          進ちょくはこの端末にひもづいて保存されます。
+        <p className="mt-8 text-center text-xs leading-relaxed text-[var(--color-ink-3)]">
+          問題はTIMSSの公式問題ではなく、公式の評価枠組みにもとづくオリジナル練習問題です。
+          <br />
+          進ちょくはこの端末に保存されます。
         </p>
       </div>
       <BottomNav />

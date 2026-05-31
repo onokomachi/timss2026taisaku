@@ -22,7 +22,8 @@ export type FigureSpec =
   | { kind: "shape"; type: "rectangle" | "square" | "triangle"; width?: number; height?: number; base?: number; labels?: { w?: string; h?: string; b?: string } }
   | { kind: "data_table"; headers: string[]; rows: (string | number)[][] };
 
-const PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
+// 差し色（ブルー）の濃淡で統一。多色は使わない。
+const PALETTE = ["#0071e3", "#3a92ea", "#62a9ef", "#8cc0f4", "#b3d6f8", "#1a5fa8"];
 
 export default function Figure({ spec, label }: { spec: unknown; label?: string }) {
   const fig = normalize(spec);
@@ -30,7 +31,7 @@ export default function Figure({ spec, label }: { spec: unknown; label?: string 
 
   return (
     <div className="my-4 flex justify-center" role="img" aria-label={label ?? describe(fig)}>
-      <div className="w-full max-w-sm rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+      <div className="w-full max-w-sm rounded-2xl border border-[var(--color-line)] bg-white p-4">
         {render(fig)}
       </div>
     </div>
@@ -143,8 +144,8 @@ function FractionBar({ f }: { f: Extract<FigureSpec, { kind: "fraction_bar" }> }
           y={pad}
           width={cw}
           height={H - pad * 2}
-          fill={i < f.shaded ? "#6366f1" : "#eef2ff"}
-          stroke="#6366f1"
+          fill={i < f.shaded ? "#0071e3" : "#e8f1fd"}
+          stroke="#0071e3"
           strokeWidth={1.5}
         />
       ))}
@@ -172,8 +173,8 @@ function NumberLine({ f }: { f: Extract<FigureSpec, { kind: "number_line" }> }) 
       })}
       {f.mark != null && (
         <g>
-          <circle cx={xOf(f.mark)} cy={y} r={7} fill="#ef4444" />
-          <text x={xOf(f.mark)} y={y - 12} textAnchor="middle" fontSize={12} fontWeight={700} fill="#ef4444">?</text>
+          <circle cx={xOf(f.mark)} cy={y} r={7} fill="#0071e3" />
+          <text x={xOf(f.mark)} y={y - 12} textAnchor="middle" fontSize={12} fontWeight={700} fill="#0071e3">?</text>
         </g>
       )}
     </svg>
@@ -203,7 +204,7 @@ function Clock({ f }: { f: Extract<FigureSpec, { kind: "clock" }> }) {
         );
       })}
       <line x1={cx} y1={cy} x2={hx} y2={hy} stroke="#1e293b" strokeWidth={4} strokeLinecap="round" />
-      <line x1={cx} y1={cy} x2={mx} y2={my} stroke="#6366f1" strokeWidth={3} strokeLinecap="round" />
+      <line x1={cx} y1={cy} x2={mx} y2={my} stroke="#0071e3" strokeWidth={3} strokeLinecap="round" />
       <circle cx={cx} cy={cy} r={4} fill="#1e293b" />
     </svg>
   );
@@ -224,8 +225,8 @@ function AreaGrid({ f }: { f: Extract<FigureSpec, { kind: "area_grid" }> }) {
             y={1 + r * cell}
             width={cell}
             height={cell}
-            fill={r < fr && c < fc ? "#c7d2fe" : "#f8fafc"}
-            stroke="#6366f1"
+            fill={r < fr && c < fc ? "#bcd9fa" : "#f8fafc"}
+            stroke="#0071e3"
             strokeWidth={1}
           />
         )),
@@ -240,7 +241,7 @@ function Shape({ f }: { f: Extract<FigureSpec, { kind: "shape" }> }) {
     const b = 160, h = 110, x0 = (W - b) / 2, y0 = 130;
     return (
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-        <polygon points={`${x0},${y0} ${x0 + b},${y0} ${x0 + b / 2},${y0 - h}`} fill="#eef2ff" stroke="#6366f1" strokeWidth={2.5} />
+        <polygon points={`${x0},${y0} ${x0 + b},${y0} ${x0 + b / 2},${y0 - h}`} fill="#e8f1fd" stroke="#0071e3" strokeWidth={2.5} />
         {f.labels?.b && <text x={x0 + b / 2} y={y0 + 18} textAnchor="middle" fontSize={13} fontWeight={700} fill="#475569">{f.labels.b}</text>}
         {f.labels?.h && <text x={x0 + b / 2 + 10} y={y0 - h / 2} fontSize={13} fontWeight={700} fill="#475569">{f.labels.h}</text>}
       </svg>
@@ -251,7 +252,7 @@ function Shape({ f }: { f: Extract<FigureSpec, { kind: "shape" }> }) {
   const x0 = (W - w) / 2, y0 = (H - h) / 2;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-      <rect x={x0} y={y0} width={w} height={h} rx={4} fill="#eef2ff" stroke="#6366f1" strokeWidth={2.5} />
+      <rect x={x0} y={y0} width={w} height={h} rx={4} fill="#e8f1fd" stroke="#0071e3" strokeWidth={2.5} />
       {f.labels?.w && <text x={x0 + w / 2} y={y0 + h + 18} textAnchor="middle" fontSize={13} fontWeight={700} fill="#475569">{f.labels.w}</text>}
       {f.labels?.h && <text x={x0 - 6} y={y0 + h / 2 + 4} textAnchor="end" fontSize={13} fontWeight={700} fill="#475569">{f.labels.h}</text>}
     </svg>

@@ -26,10 +26,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   if (!ready) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <div className="text-center">
-          <div className="text-6xl animate-bounce">🦊</div>
-          <p className="mt-4 font-bold text-indigo-700">よみこみちゅう…</p>
-        </div>
+        <p className="text-[var(--color-ink-2)]">読み込み中…</p>
       </div>
     );
   }
