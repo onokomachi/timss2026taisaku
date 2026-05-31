@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import Hud from "@/components/Hud";
 import BottomNav from "@/components/BottomNav";
+import Avatar from "@/components/Avatar";
 import { supabase } from "@/lib/supabase";
 import { useGameStore } from "@/lib/store";
-import { avatarEmoji } from "@/lib/catalog";
 
 interface Row {
   rank: number;
@@ -74,64 +73,60 @@ export default function LeaderboardPage() {
     };
   }, [tab, load]);
 
-  const medal = (rank: number) =>
-    rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `${rank}`;
-
   return (
-    <div className="mx-auto max-w-2xl pb-28">
+    <div className="mx-auto max-w-2xl pb-24">
       <Hud />
       <div className="px-5">
-        <h1 className="mt-2 text-center text-2xl font-extrabold text-indigo-700">🏆 ランキング</h1>
+        <h1 className="mt-2 text-center text-2xl font-bold tracking-tight text-[var(--color-ink)]">
+          ランキング
+        </h1>
 
-        <div className="mt-4 flex rounded-2xl bg-white/70 p-1">
+        <div className="mt-5 flex rounded-2xl bg-[#ececef] p-1">
           {(["all", "weekly"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 rounded-xl py-2 text-sm font-bold transition-colors ${
-                tab === t ? "bg-indigo-500 text-white shadow" : "text-slate-500"
+              className={`flex-1 rounded-xl py-2 text-sm font-medium transition-colors ${
+                tab === t ? "bg-white text-[var(--color-ink)] shadow-sm" : "text-[var(--color-ink-2)]"
               }`}
             >
-              {t === "all" ? "ぜんきかん" : "こんしゅう"}
+              {t === "all" ? "ぜんきかん" : "今週"}
             </button>
           ))}
         </div>
 
         {loading ? (
-          <p className="mt-10 text-center font-bold text-slate-400">よみこみちゅう…</p>
+          <p className="mt-10 text-center text-[var(--color-ink-3)]">読み込み中…</p>
         ) : rows.length === 0 ? (
-          <div className="card mt-8 p-8 text-center">
-            <div className="text-4xl">🎯</div>
-            <p className="mt-3 font-bold text-slate-500">
-              まだだれもいないよ。<br />さいしょのチャンピオンになろう！
+          <div className="card mt-6 p-8 text-center">
+            <p className="text-[var(--color-ink-2)]">
+              まだ記録がありません。
+              <br />
+              さいしょの記録をつくりましょう。
             </p>
           </div>
         ) : (
-          <div className="mt-4 space-y-2">
-            {rows.map((r, i) => {
+          <div className="card mt-5 divide-y divide-[var(--color-line)] overflow-hidden">
+            {rows.map((r) => {
               const me = r.id === profile?.id;
               return (
-                <motion.div
+                <div
                   key={r.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i * 0.03, 0.5) }}
-                  className={`flex items-center gap-3 rounded-2xl p-3 ${
-                    me ? "bg-indigo-100 ring-2 ring-indigo-300" : "bg-white/80"
-                  } shadow-sm`}
+                  className={`flex items-center gap-3 px-4 py-3 ${me ? "bg-[var(--color-accent-soft)]" : ""}`}
                 >
-                  <div className="w-9 text-center text-lg font-extrabold text-slate-500">
-                    {medal(r.rank)}
+                  <div className="w-7 text-center text-base font-semibold tabular-nums text-[var(--color-ink-2)]">
+                    {r.rank}
                   </div>
-                  <span className="text-2xl">{avatarEmoji(r.avatar_id)}</span>
+                  <Avatar nickname={r.nickname} themeId={r.avatar_id} size={34} />
                   <div className="flex-1">
-                    <div className="font-bold text-slate-800">
-                      {r.nickname} {me && <span className="text-xs text-indigo-500">(あなた)</span>}
+                    <div className="font-medium text-[var(--color-ink)]">
+                      {r.nickname}
+                      {me && <span className="ml-1 text-xs text-[var(--color-accent)]">あなた</span>}
                     </div>
-                    <div className="text-xs text-slate-400">Lv.{r.level}</div>
+                    <div className="text-xs text-[var(--color-ink-3)]">レベル {r.level}</div>
                   </div>
-                  <div className="font-extrabold text-indigo-600 tabular-nums">{r.score}</div>
-                </motion.div>
+                  <div className="font-semibold tabular-nums text-[var(--color-ink)]">{r.score}</div>
+                </div>
               );
             })}
           </div>

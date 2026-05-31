@@ -3,16 +3,16 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "さんすうクエスト | TIMSS 小4 算数",
+  title: "さんすうトレーニング | TIMSS 小4 算数",
   description:
-    "小学4年生むけ。TIMSSの算数の枠組みにそったオリジナル問題で、コインを集めてレベルアップ！ランキングにもチャレンジしよう。",
+    "小学4年生のための算数アプリ。TIMSSの枠組みにそった問題で力をつけ、スコアとランキングにちょうせんしよう。",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#4f46e5",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Baloo+2:wght@600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
       </head>

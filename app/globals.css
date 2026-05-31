@@ -1,84 +1,113 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #4338ca;
-  --color-brand-light: #6366f1;
-  --color-accent: #f59e0b;
-  --color-success: #10b981;
-  --color-danger: #ef4444;
-  --font-rounded: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
-  --font-display: "Baloo 2", "M PLUS Rounded 1c", system-ui, sans-serif;
+  /* ===== Apple 的な白基調パレット（差し色はブルー1色のみ） ===== */
+  --color-bg: #f5f5f7;          /* ページ背景（ごく淡いグレー） */
+  --color-surface: #ffffff;     /* カード面 */
+  --color-ink: #1d1d1f;         /* 主テキスト（ほぼ黒） */
+  --color-ink-2: #6e6e73;       /* 副テキスト（グレー） */
+  --color-ink-3: #a1a1a6;       /* 補助・プレースホルダ */
+  --color-line: #e5e5ea;        /* 境界線 */
+  --color-line-2: #d2d2d7;      /* やや濃い境界線 */
+  --color-accent: #0071e3;      /* iOS ブルー（差し色） */
+  --color-accent-press: #0077ed;
+  --color-accent-soft: #e8f1fd; /* ブルーの淡い面 */
+  --color-positive: #1d1d1f;    /* 正解は色でなく文言+チェックで表現（控えめ） */
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+    "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+
+  --radius-card: 18px;
 }
 
 :root {
   color-scheme: light;
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-rounded);
-  -webkit-tap-highlight-color: transparent;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  /* モダンで落ち着いた、奥行きのある背景 */
-  background:
-    radial-gradient(900px 500px at 90% -5%, rgba(99, 102, 241, 0.12), transparent 60%),
-    radial-gradient(800px 460px at -10% 5%, rgba(236, 72, 153, 0.10), transparent 55%),
-    linear-gradient(180deg, #fbfbfe 0%, #f3f4fb 100%);
-  min-height: 100dvh;
-  color: #0f172a;
-}
-
-/* 数字はそろえて見やすく */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 共通カード：やわらかい影 + 細いリング */
-.card {
-  @apply rounded-3xl bg-white/90 backdrop-blur-sm border border-white/70;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 32px -16px rgba(67, 56, 202, 0.28);
-}
-
-/* プライマリボタン */
-.btn-primary {
-  @apply rounded-2xl px-6 py-3.5 font-bold text-white transition-all active:scale-[0.97]
-    disabled:opacity-40 disabled:active:scale-100;
-  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-  box-shadow: 0 8px 20px -6px rgba(67, 56, 202, 0.55);
-}
-.btn-primary:hover:not(:disabled) {
-  box-shadow: 0 10px 26px -6px rgba(67, 56, 202, 0.7);
-}
-
-.btn-ghost {
-  @apply rounded-2xl px-5 py-3 font-bold text-indigo-700 bg-white border border-indigo-100
-    shadow-sm transition-transform active:scale-95;
-}
-
-.pill {
-  @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold;
-}
-
-.font-display {
-  font-family: var(--font-display);
-}
-
 * {
   scrollbar-width: thin;
 }
 
-@keyframes float-up {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(-60px); opacity: 0; }
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0.01em;
 }
-.coin-pop {
-  animation: float-up 0.9s ease-out forwards;
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== カード：白面・極薄の境界・控えめな影 ===== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* ===== ボタン：塗りはアクセント1色、その他は淡い面 ===== */
+.btn-primary {
+  @apply rounded-2xl px-6 py-3.5 font-semibold text-white transition-colors
+    disabled:opacity-40;
+  background: var(--color-accent);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-press);
+}
+.btn-primary:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.btn-secondary {
+  @apply rounded-2xl px-6 py-3.5 font-semibold transition-colors;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.btn-ghost {
+  @apply rounded-2xl px-5 py-3 font-semibold transition-colors;
+  color: var(--color-ink);
+  background: #f0f0f3;
+}
+.btn-ghost:hover {
+  background: #e8e8ed;
+}
+
+/* チップ（数値表示など）：色を持たせず階調で */
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold;
+  background: #f0f0f3;
+  color: var(--color-ink);
+}
+
+/* 入力欄 */
+.field {
+  @apply w-full rounded-2xl px-4 py-3 text-lg outline-none transition-colors;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-surface);
+}
+.field:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* 微細なフェードイン（派手な演出はしない） */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-rise {
+  animation: fade-rise 0.35s ease-out both;
 }
