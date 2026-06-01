@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { BADGE_INFO } from "@/lib/catalog";
 import BadgeIcon from "@/components/BadgeIcon";
+import CountUp from "@/components/CountUp";
 import type { FinishSessionResult } from "@/lib/types";
 
 export default function ResultPage() {
@@ -24,11 +26,18 @@ export default function ResultPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 py-10">
-      <div className="fade-rise card w-full p-8 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        className="card-raised w-full p-8 text-center"
+      >
         <p className="text-sm text-[var(--color-ink-2)]">スコア</p>
-        <div className="mt-1 text-6xl font-bold tabular-nums text-[var(--color-ink)]">
-          {r.score}
-        </div>
+        <CountUp
+          value={r.score}
+          duration={1100}
+          className="mt-1 block text-6xl font-bold tabular-nums text-[var(--color-ink)]"
+        />
 
         <div className="mt-7 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[#f5f5f7] p-4">
@@ -38,39 +47,58 @@ export default function ResultPage() {
             <div className="mt-0.5 text-xs text-[var(--color-ink-2)]">正解</div>
           </div>
           <div className="rounded-2xl bg-[#f5f5f7] p-4">
-            <div className="text-2xl font-semibold tabular-nums text-[var(--color-ink)]">
-              +{r.coins_earned}
-            </div>
+            <CountUp
+              value={r.coins_earned}
+              prefix="+"
+              duration={1100}
+              className="block text-2xl font-semibold tabular-nums text-[var(--color-ink)]"
+            />
             <div className="mt-0.5 text-xs text-[var(--color-ink-2)]">コイン</div>
           </div>
         </div>
 
         {r.perfect_bonus > 0 && (
-          <p className="mt-4 text-sm font-medium text-[var(--color-accent)]">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            className="mt-4 text-sm font-medium text-[var(--color-accent)]"
+          >
             全問正解ボーナス +{r.perfect_bonus} コイン
-          </p>
+          </motion.p>
         )}
 
         {r.new_badges.length > 0 && (
           <div className="mt-6 border-t border-[var(--color-line)] pt-5">
             <p className="text-sm text-[var(--color-ink-2)]">新しいバッジ</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {r.new_badges.map((b) => (
-                <span key={b.id} className="chip">
+              {r.new_badges.map((b, i) => (
+                <motion.span
+                  key={b.id}
+                  className="chip"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.9 + i * 0.12, type: "spring", stiffness: 300, damping: 18 }}
+                >
                   <BadgeIcon name={BADGE_INFO[b.id]?.icon} size={15} />
                   {BADGE_INFO[b.id]?.name ?? b.name_ja}
-                </span>
+                </motion.span>
               ))}
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {r.breakdown && r.breakdown.length > 0 && (
-        <div className="fade-rise card mt-4 w-full p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.4 }}
+          className="card mt-4 w-full p-6"
+        >
           <p className="mb-4 text-sm font-semibold text-[var(--color-ink)]">分野べつの結果</p>
           <div className="space-y-3.5">
-            {r.breakdown.map((b) => {
+            {r.breakdown.map((b, i) => {
               const pct = b.total ? Math.round((b.correct / b.total) * 100) : 0;
               return (
                 <div key={b.name}>
@@ -81,9 +109,11 @@ export default function ResultPage() {
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-line)]">
-                    <div
+                    <motion.div
                       className="h-full rounded-full bg-[var(--color-accent)]"
-                      style={{ width: `${pct}%` }}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ delay: 0.45 + i * 0.12, duration: 0.6, ease: "easeOut" }}
                     />
                   </div>
                 </div>
@@ -93,7 +123,7 @@ export default function ResultPage() {
           <p className="mt-4 text-xs leading-relaxed text-[var(--color-ink-3)]">
             正解が少なかった分野をれんしゅうすると、もっと高いスコアをめざせます。
           </p>
-        </div>
+        </motion.div>
       )}
 
       <div className="mt-6 grid w-full grid-cols-2 gap-3">

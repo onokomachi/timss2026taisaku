@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { ChevronRight, Flame, Target } from "lucide-react";
 import Hud from "@/components/Hud";
 import BottomNav from "@/components/BottomNav";
+import CountUp from "@/components/CountUp";
 import { useGameStore } from "@/lib/store";
 
 export default function HomePage() {
@@ -41,7 +43,12 @@ export default function HomePage() {
 
       <main className="px-5">
         {/* あいさつ + 主要スタッツ */}
-        <section className="fade-rise mt-2">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="mt-4"
+        >
           <p className="text-sm text-[var(--color-ink-2)]">こんにちは</p>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink)]">
             {profile.nickname} さん
@@ -51,7 +58,10 @@ export default function HomePage() {
             <div className="card flex items-center gap-3 p-4">
               <Target size={20} className="text-[var(--color-ink-3)]" />
               <div>
-                <div className="text-xl font-semibold tabular-nums">{profile.total_score}</div>
+                <CountUp
+                  value={profile.total_score}
+                  className="block text-xl font-semibold tabular-nums"
+                />
                 <div className="text-xs text-[var(--color-ink-2)]">ごうけいスコア</div>
               </div>
             </div>
@@ -63,19 +73,24 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* モード選択 */}
         <section className="mt-8">
           <h2 className="mb-3 text-sm font-semibold text-[var(--color-ink-2)]">モードをえらぶ</h2>
           <div className="space-y-2.5">
-            {modes.map((m) => (
-              <button
+            {modes.map((m, i) => (
+              <motion.button
                 key={m.key}
                 onClick={() => router.push(m.href)}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.08, duration: 0.35 }}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
                 className={`flex w-full items-center justify-between rounded-2xl p-5 text-left transition-colors ${
                   m.primary
-                    ? "bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-press)]"
+                    ? "bg-[var(--color-accent)] text-white shadow-[0_10px_28px_-12px_rgba(0,113,227,0.7)] hover:bg-[var(--color-accent-press)]"
                     : "card hover:bg-[#fafafa]"
                 }`}
               >
@@ -93,7 +108,7 @@ export default function HomePage() {
                   size={20}
                   className={m.primary ? "text-white/80" : "text-[var(--color-ink-3)]"}
                 />
-              </button>
+              </motion.button>
             ))}
           </div>
         </section>

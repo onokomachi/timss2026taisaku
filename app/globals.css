@@ -49,40 +49,76 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== カード：白面・極薄の境界・控えめな影 ===== */
+/* ===== カード：白面・極薄の境界・奥行きのあるソフトシャドウ（Spatial Depth） ===== */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  /* 2段階の影で上品な立体感（近距離=シャープ / 遠距離=やわらか） */
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 8px 24px -12px rgba(17, 24, 39, 0.12);
 }
 
-/* ===== ボタン：塗りはアクセント1色、その他は淡い面 ===== */
+/* 立体感を強めたい主役カード（結果のスコアなど） */
+.card-raised {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.05),
+    0 18px 48px -20px rgba(17, 24, 39, 0.22);
+}
+
+/* ===== Liquid Glass 風（脇役=ヘッダー/下部ナビ専用） ===== */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+/* 光沢の細い縁取り（specular highlight 風） */
+.glass-edge {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 30px -12px rgba(17, 24, 39, 0.18);
+}
+
+/* ===== ボタン：塗りはアクセント1色、その他は淡い面。押下の沈み込み ===== */
 .btn-primary {
-  @apply rounded-2xl px-6 py-3.5 font-semibold text-white transition-colors
+  @apply rounded-2xl px-6 py-3.5 font-semibold text-white transition-all
     disabled:opacity-40;
   background: var(--color-accent);
+  box-shadow: 0 6px 16px -8px rgba(0, 113, 227, 0.6);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--color-accent-press);
+  box-shadow: 0 8px 20px -8px rgba(0, 113, 227, 0.7);
 }
 .btn-primary:active:not(:disabled) {
-  filter: brightness(0.96);
+  transform: translateY(1px) scale(0.99);
+  filter: brightness(0.97);
 }
 
 .btn-secondary {
-  @apply rounded-2xl px-6 py-3.5 font-semibold transition-colors;
+  @apply rounded-2xl px-6 py-3.5 font-semibold transition-all;
   color: var(--color-accent);
   background: var(--color-accent-soft);
 }
+.btn-secondary:active {
+  transform: translateY(1px) scale(0.99);
+}
 
 .btn-ghost {
-  @apply rounded-2xl px-5 py-3 font-semibold transition-colors;
+  @apply rounded-2xl px-5 py-3 font-semibold transition-all;
   color: var(--color-ink);
   background: #f0f0f3;
 }
 .btn-ghost:hover {
   background: #e8e8ed;
+}
+.btn-ghost:active {
+  transform: translateY(1px) scale(0.99);
 }
 
 /* チップ（数値表示など）：色を持たせず階調で */
@@ -103,11 +139,41 @@ body {
   box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
-/* 微細なフェードイン（派手な演出はしない） */
+/* 微細なフェードイン */
 @keyframes fade-rise {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .fade-rise {
   animation: fade-rise 0.35s ease-out both;
+}
+
+/* タップ時のリップル（選択肢など） */
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.35; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  pointer-events: none;
+  animation: ripple 0.55s ease-out forwards;
+}
+
+/* ===== アクセシビリティ：動きを減らす設定を尊重（WCAG） ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.96);
+  }
 }

@@ -14,7 +14,7 @@ const items = [
 export default function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-line)] bg-white/85 backdrop-blur-md">
+    <nav className="glass fixed inset-x-0 bottom-0 z-30 border-t border-white/50">
       <div className="mx-auto flex max-w-2xl items-center justify-around px-2 py-1.5">
         {items.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
@@ -26,7 +26,11 @@ export default function BottomNav() {
                 active ? "text-[var(--color-accent)]" : "text-[var(--color-ink-3)]"
               }`}
             >
-              <Icon size={22} strokeWidth={active ? 2.4 : 2} />
+              <Icon
+                size={22}
+                strokeWidth={active ? 2.4 : 2}
+                className={`transition-transform duration-300 ${active ? "-translate-y-0.5 scale-110" : ""}`}
+              />
               {label}
             </Link>
           );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import Hud from "@/components/Hud";
 import BottomNav from "@/components/BottomNav";
 import Avatar from "@/components/Avatar";
@@ -107,11 +108,15 @@ export default function LeaderboardPage() {
           </div>
         ) : (
           <div className="card mt-5 divide-y divide-[var(--color-line)] overflow-hidden">
-            {rows.map((r) => {
+            {rows.map((r, i) => {
               const me = r.id === profile?.id;
               return (
-                <div
+                <motion.div
                   key={r.id}
+                  layout
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: Math.min(i * 0.04, 0.5), duration: 0.3 }}
                   className={`flex items-center gap-3 px-4 py-3 ${me ? "bg-[var(--color-accent-soft)]" : ""}`}
                 >
                   <div className="w-7 text-center text-base font-semibold tabular-nums text-[var(--color-ink-2)]">
@@ -126,7 +131,7 @@ export default function LeaderboardPage() {
                     <div className="text-xs text-[var(--color-ink-3)]">レベル {r.level}</div>
                   </div>
                   <div className="font-semibold tabular-nums text-[var(--color-ink)]">{r.score}</div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
