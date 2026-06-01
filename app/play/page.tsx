@@ -182,10 +182,10 @@ function PlayInner() {
       <AnimatePresence mode="wait">
         <motion.div
           key={q.id}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
+          initial={{ opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -28 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
           className="card mt-5 p-6"
         >
           <p className="whitespace-pre-wrap text-xl font-semibold leading-relaxed text-[var(--color-ink)]">
@@ -199,18 +199,22 @@ function PlayInner() {
       <div className="mt-5 flex-1">
         {q.format === "mc" ? (
           <div className="grid gap-2.5">
-            {q.options.map((o) => {
+            {q.options.map((o, i) => {
               const isSel = selectedOption === o.id;
               const showCorrect = phase === "feedback" && result?.correct_option_id === o.id;
               const showWrong = phase === "feedback" && isSel && !correct;
               return (
-                <button
+                <motion.button
                   key={o.id}
                   disabled={phase === "feedback"}
                   onClick={() => setSelectedOption(o.id)}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + i * 0.06, duration: 0.3 }}
+                  whileTap={{ scale: phase === "feedback" ? 1 : 0.98 }}
                   className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-4 text-left text-lg font-medium transition-colors ${
                     showCorrect
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)]"
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] shadow-[0_0_0_3px_var(--color-accent-soft)]"
                       : showWrong
                         ? "border-[var(--color-line-2)] bg-[#fafafa]"
                         : isSel
@@ -219,7 +223,7 @@ function PlayInner() {
                   }`}
                 >
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
                       isSel || showCorrect
                         ? "bg-[var(--color-accent)] text-white"
                         : "bg-[#f0f0f3] text-[var(--color-ink-2)]"
@@ -230,7 +234,7 @@ function PlayInner() {
                   <span className="flex-1 text-[var(--color-ink)]">{o.body_ja}</span>
                   {showCorrect && <Check size={20} className="text-[var(--color-accent)]" />}
                   {showWrong && <X size={20} className="text-[var(--color-ink-3)]" />}
-                </button>
+                </motion.button>
               );
             })}
           </div>

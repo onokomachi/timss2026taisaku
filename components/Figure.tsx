@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+
 /**
  * 問題図（図形・グラフ・数直線など）を描画するコンポーネント。
  *
@@ -9,6 +11,8 @@
  *  - 画像ファイル不要 → ストレージ/帯域を消費しない
  *  - role="img" + aria-label で読み上げ対応
  *  - アプリのテーマ色で統一、安全（HTMLインジェクションなし）
+ *  - 描画アニメーション（棒が伸びる/線が引かれる/針が回る）で理解と華やかさを両立。
+ *    reduced-motion は globals.css の media query で自動的に無効化される。
  * 出典(エビデンス高): W3C「Accessibility Features of SVG」/ Deque / A11Y Collective
  */
 
@@ -105,10 +109,26 @@ function BarChart({ f }: { f: Extract<FigureSpec, { kind: "bar_chart" }> }) {
         const h = (b.value / top) * plotH;
         const x = padL + 8 + i * (bw + gap);
         const y = padT + plotH - h;
+        const baseY = padT + plotH;
         return (
           <g key={i}>
-            <rect x={x} y={y} width={bw} height={h} rx={4} fill={b.color ?? PALETTE[i % PALETTE.length]} />
-            <text x={x + bw / 2} y={y - 5} textAnchor="middle" fontSize={11} fontWeight={700} fill="#475569">{b.value}</text>
+            {/* 下端を軸に、棒が下から伸びる */}
+            <motion.rect
+              x={x}
+              width={bw}
+              rx={4}
+              fill={b.color ?? PALETTE[i % PALETTE.length]}
+              initial={{ y: baseY, height: 0 }}
+              animate={{ y, height: h }}
+              transition={{ duration: 0.6, delay: 0.1 + i * 0.1, ease: "easeOut" }}
+            />
+            <motion.text
+              x={x + bw / 2} y={y - 5} textAnchor="middle" fontSize={11} fontWeight={700} fill="#475569"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 + i * 0.1 }}
+            >
+              {b.value}
+            </motion.text>
             <text x={x + bw / 2} y={H - padB + 16} textAnchor="middle" fontSize={11} fill="#475569">{b.label}</text>
           </g>
         );
@@ -138,7 +158,7 @@ function FractionBar({ f }: { f: Extract<FigureSpec, { kind: "fraction_bar" }> }
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
       {Array.from({ length: f.parts }).map((_, i) => (
-        <rect
+        <motion.rect
           key={i}
           x={pad + i * cw}
           y={pad}
@@ -147,6 +167,9 @@ function FractionBar({ f }: { f: Extract<FigureSpec, { kind: "fraction_bar" }> }
           fill={i < f.shaded ? "#0071e3" : "#e8f1fd"}
           stroke="#0071e3"
           strokeWidth={1.5}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.08 * i, duration: 0.3 }}
         />
       ))}
     </svg>
@@ -160,22 +183,34 @@ function NumberLine({ f }: { f: Extract<FigureSpec, { kind: "number_line" }> }) 
   const y = 34;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
-      <line x1={pad} y1={y} x2={W - pad} y2={y} stroke="#475569" strokeWidth={2} />
+      <motion.line
+        x1={pad} y1={y} y2={y} stroke="#475569" strokeWidth={2}
+        initial={{ x2: pad }} animate={{ x2: W - pad }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      />
       {Array.from({ length: n + 1 }).map((_, i) => {
         const v = f.min + i * f.step;
         const x = xOf(v);
         return (
-          <g key={i}>
+          <motion.g
+            key={i}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 + (i / (n + 1)) * 0.5 }}
+          >
             <line x1={x} y1={y - 6} x2={x} y2={y + 6} stroke="#475569" strokeWidth={2} />
             <text x={x} y={y + 22} textAnchor="middle" fontSize={11} fill="#475569">{v}</text>
-          </g>
+          </motion.g>
         );
       })}
       {f.mark != null && (
-        <g>
+        <motion.g
+          initial={{ scale: 0 }} animate={{ scale: 1 }}
+          transition={{ delay: 0.7, type: "spring", stiffness: 300, damping: 15 }}
+          style={{ transformOrigin: `${xOf(f.mark)}px ${y}px` }}
+        >
           <circle cx={xOf(f.mark)} cy={y} r={7} fill="#0071e3" />
           <text x={xOf(f.mark)} y={y - 12} textAnchor="middle" fontSize={12} fontWeight={700} fill="#0071e3">?</text>
-        </g>
+        </motion.g>
       )}
     </svg>
   );
@@ -203,8 +238,19 @@ function Clock({ f }: { f: Extract<FigureSpec, { kind: "clock" }> }) {
           </g>
         );
       })}
-      <line x1={cx} y1={cy} x2={hx} y2={hy} stroke="#1e293b" strokeWidth={4} strokeLinecap="round" />
-      <line x1={cx} y1={cy} x2={mx} y2={my} stroke="#0071e3" strokeWidth={3} strokeLinecap="round" />
+      {/* 針が 12時位置から回って止まる */}
+      <motion.line
+        x1={cx} y1={cy} x2={hx} y2={hy} stroke="#1e293b" strokeWidth={4} strokeLinecap="round"
+        initial={{ rotate: -90 }} animate={{ rotate: 0 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        style={{ transformOrigin: `${cx}px ${cy}px` }}
+      />
+      <motion.line
+        x1={cx} y1={cy} x2={mx} y2={my} stroke="#0071e3" strokeWidth={3} strokeLinecap="round"
+        initial={{ rotate: -90 }} animate={{ rotate: 0 }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+        style={{ transformOrigin: `${cx}px ${cy}px` }}
+      />
       <circle cx={cx} cy={cy} r={4} fill="#1e293b" />
     </svg>
   );
@@ -218,18 +264,24 @@ function AreaGrid({ f }: { f: Extract<FigureSpec, { kind: "area_grid" }> }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto" style={{ width: W }}>
       {Array.from({ length: f.rows }).map((_, r) =>
-        Array.from({ length: f.cols }).map((_, c) => (
-          <rect
-            key={`${r}-${c}`}
-            x={1 + c * cell}
-            y={1 + r * cell}
-            width={cell}
-            height={cell}
-            fill={r < fr && c < fc ? "#bcd9fa" : "#f8fafc"}
-            stroke="#0071e3"
-            strokeWidth={1}
-          />
-        )),
+        Array.from({ length: f.cols }).map((_, c) => {
+          const filled = r < fr && c < fc;
+          return (
+            <motion.rect
+              key={`${r}-${c}`}
+              x={1 + c * cell}
+              y={1 + r * cell}
+              width={cell}
+              height={cell}
+              fill={filled ? "#bcd9fa" : "#f8fafc"}
+              stroke="#0071e3"
+              strokeWidth={1}
+              initial={{ opacity: filled ? 0 : 1 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: filled ? 0.15 + (r * fc + c) * 0.04 : 0, duration: 0.25 }}
+            />
+          );
+        }),
       )}
     </svg>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Circle } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 import Avatar from "@/components/Avatar";
+import CountUp from "@/components/CountUp";
 import { xpInLevel, XP_PER_LEVEL } from "@/lib/types";
 
 export default function Hud() {
@@ -13,8 +14,8 @@ export default function Hud() {
   const pct = Math.round((xpInLevel(profile.xp) / XP_PER_LEVEL) * 100);
 
   return (
-    <header className="sticky top-0 z-30 mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3">
-      <Link href="/profile" className="flex items-center gap-2.5">
+    <header className="glass glass-edge sticky top-0 z-30 mx-auto mt-3 flex w-[calc(100%-1.5rem)] max-w-2xl items-center gap-3 rounded-2xl px-4 py-2.5">
+      <Link href="/profile" className="flex items-center gap-2.5 transition-transform active:scale-95">
         <Avatar nickname={profile.nickname} themeId={profile.avatar_id} size={38} />
         <div className="leading-tight">
           <div className="max-w-28 truncate text-sm font-semibold text-[var(--color-ink)]">
@@ -27,7 +28,7 @@ export default function Hud() {
       <div className="flex-1">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-line)]">
           <div
-            className="h-full rounded-full bg-[var(--color-accent)] transition-all"
+            className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-700 ease-out"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -35,7 +36,7 @@ export default function Hud() {
 
       <span className="chip">
         <Circle size={14} className="fill-[var(--color-accent)] text-[var(--color-accent)]" />
-        <span className="tabular-nums">{profile.coins}</span>
+        <CountUp value={profile.coins} duration={700} className="tabular-nums" />
       </span>
     </header>
   );
