@@ -28,13 +28,50 @@ function hash(s: string): string {
   return (h >>> 0).toString(36);
 }
 
+/**
+ * 場面のない型の調整（w＝出やすさの倍率、scene＝問題文の前に足す生活の場面の1文。足したら context:true）。
+ * 場面は算数の中身に ほんとうに かんけいする ものだけを つける。
+ */
+const TUNE: Record<string, { w?: number; scene?: string }> = {
+  'gm-lines.parperp': { scene: '図は、町の 道路を 直線で あらわした ものです。' },
+  'gm-lines.cmpangle': { scene: '3つの ドアが ひらいています。ひらいた かたちを 角として くらべます。' },
+  'gm-lines.sortang': { scene: '工作で つかう 板の 角を しらべます。' },
+  'gm-lines.straight': { scene: '工作で、ゆかに 板を たてかけました。' },
+  'gm-lines.rightcount': { scene: '色紙の 角を しらべます。' },
+  'gm-shapes.symlen': { scene: '鏡の まえに ものを おきました。' },
+  'gm-shapes.point': { scene: 'おり紙を 半分に 折って、切りぬきました。' },
+  'gm-shapes.rhombus': { scene: 'おり紙で ひし形を 作りました。' },
+  'gm-shapes.axes': { scene: 'おり紙を 折って たしかめます。' },
+  'gm-shapes.symmulti': { scene: 'おり紙を 折って、ぴったり 重なるか たしかめます。' },
+  'gm-shapes.quadsort': { scene: 'かべの もようの 形を しらべます。' },
+  'gm-shapes.triangle': { scene: '形あてクイズです。' },
+  'gm-solids.curved': { scene: 'つみ木の はこの 中から えらびます。' },
+  'gm-solids.netcount': { scene: 'おかしの はこを ひらいて 広げました。' },
+  'gm-solids.net': { scene: 'さいころを 作る 工作です。' },
+  'gm-solids.count': { scene: 'さいころの 形を しらべます。' },
+  'gm-solids.sort': { scene: 'つみ木を 分ける ゲームです。' },
+  'gm-solids.name': { scene: '立体の 名前あてクイズです。' },
+  'gm-solids.view': { scene: '立体を 上や 横から 見る ゲームです。' },
+  'wn-addsub.add': { w: 0.5 }, 'wn-addsub.sub': { w: 0.5 }, 'wn-addsub.biggest': { w: 0.4 }, 'wn-addsub.multi': { w: 0.4 },
+  'wn-muldiv.sort': { w: 0.4 }, 'wn-muldiv.divrem': { w: 0.5 },
+  'wn-place.numline': { w: 0.6 }, 'wn-place.same': { w: 0.5 },
+  'wn-props.parity-reason': { w: 0.5 }, 'wn-props.parsort': { w: 0.5 }, 'wn-props.divisors': { w: 0.5 },
+  'wn-combine.multi': { w: 0.5 },
+  'eq-missing.op': { w: 0.5 }, 'eq-missing.equal': { w: 0.5 }, 'eq-missing.drag': { w: 0.5 },
+  'eq-model.same': { w: 0.5 }, 'eq-model.order': { w: 0.5 },
+  'eq-pattern.cont': { w: 0.5 }, 'eq-pattern.reason': { w: 0.4 }, 'eq-pattern.rule': { w: 0.5 },
+  'fd-fraction.order': { w: 0.5 }, 'fd-fraction.sort': { w: 0.5 }, 'fd-fraction.same': { w: 0.5 }, 'fd-fraction.unit': { w: 0.5 }, 'fd-fraction.cmpR': { w: 0.5 },
+  'fd-decimal.best': { w: 0.5 }, 'fd-decimal.unit': { w: 0.5 }, 'fd-decimal.tofrac': { w: 0.5 }, 'fd-decimal.fromfrac': { w: 0.5 },
+};
+const tw = (skillId: string, t: Tpl) => (t.w ?? 1) * (TUNE[`${skillId}.${t.name}`]?.w ?? 1);
+
 export function makeGen(skillId: string, tpls: readonly Tpl[]): Gen {
   return (lv, r) => {
     const ok = tpls.filter((t) => !t.lv || t.lv.includes(lv));
-    const total = ok.reduce((s, t) => s + (t.w ?? 1), 0);
+    const total = ok.reduce((s, t) => s + tw(skillId, t), 0);
     let x = r.next() * total;
     let tpl = ok[0]!;
-    for (const t of ok) { x -= t.w ?? 1; if (x <= 0) { tpl = t; break; } }
+    for (const t of ok) { x -= tw(skillId, t); if (x <= 0) { tpl = t; break; } }
     const key = `${skillId}.${tpl.name}`;
     const st = (genStats[key] ??= { calls: 0, retries: 0, name: key });
     st.calls++;
@@ -42,6 +79,8 @@ export function makeGen(skillId: string, tpls: readonly Tpl[]): Gen {
     for (let k = 0; k < 80; k++) {
       let d: Draft;
       try { d = tpl.f(lv, r); } catch (e) { if (e === RETRY) { st.retries++; continue; } throw e; }
+      const scene = TUNE[key]?.scene;
+      if (scene && !d.context) d = { ...d, stem: scene + d.stem, context: true };
       const item: Item = { ...d, id: '', skillId, level: lv };
       last = validateItem(item);
       if (last.length === 0) {

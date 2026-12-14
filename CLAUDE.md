@@ -1,10 +1,33 @@
-# timss2026taisaku
+# TIMSS たいさく（timss2026taisaku）
 
-学級ポータルの一部。種類: **math**。
+学級ポータルの一部。種類: **math**／app_id: `timss4`。小4 TIMSS（算数＋理科）対策。設計の正本は `docs/DESIGN.md`（読むだけ。直さない）。
 
 ## このアプリだけのこと
+- **スキル表は `src/content/skills.ts`（記録の名前 skillId の正本。算数20・理科31）、型は `src/content/types.ts`。** この2つは直さない（足りない型は別ファイルで足す）。
+  理科の中身は `src/content/sci/bio.ts`・`physEarth.ts`（別担当）。`sci/index.ts` が合わせて `SCI_ITEMS/CARDS/EXAMPLES` を出す。
+- **算数の問題は生成器**：`src/content/math/<wn|eq|fd|ms|gm|dt>.ts` が `(level 1|2|3, rng) => Item`。`gen.ts` の `makeGen`（テンプレートの重み・level 絞り・検査つき再抽選）と `TUNE`（テンプレートごとの重み・場面の前置き＝`context:true` にする）を使う。
+  知るカード・見本は `math/cards.ts`、たんけん課題（PSI）は `content/psi.ts`（`makeEnsoku(seed)`・`makeMebae(seed)`）、次の問題の選び方は `lib/picker.ts`（kit の review スケジューラ＝Leitner 1・3・7・14・30日）。
+- **答え方の部品は `src/components/answers/`**：choice・multi・number（kit/family の `Keypad`）・slots・order・sort・ruler・graph ＋ 推論の2段目 `ReasonAns`。ドラッグは `useDnD.tsx`（Pointer Events・`touch-action:none`）。
+  **ドラッグしなくても「タップで選んで、タップで置く」で必ず答えられる**こと。押せるものは 44×44px 以上・文字 12px 以上・ボタンは `white-space: nowrap`・`<select>` は使わない。「こたえる」を押すまで採点しない。
+- **問題の約束**（`validate.ts` が見る）：graph の `target[i]` は「できあがりの値」で `values[i]` が数のところは同じ値／ruler の diagnose の `when` は `plus:N`（0の位置ずれ）・`unit`・`any`／multi の diagnose の `when` は `missing`・`extra` も使える／
+  slots の `customId` は `max|min|closest:N`／選ぶ問題は 2〜6こ・2段目の理由は choice・multi・number のあとに付けられる／number の答えは問題文に書かない／診断は正答で発火しない。
+  練習の問題は **1問1回**（まちがえても答えと解説を見せて次へ）。図は `Figure` の `svg`（`content/figNames.ts` の name → `components/figures/svgFigures.tsx`）。
+- **モード**：きょうの5問（わすれかけ2＋まだ2＋新しい1・算数と理科をまぜる）／分野たんけん（カード→見本→半分見本→自分で5問・`useAdaptive`）／本番もぎ（18分・36分。とちゅうで正誤を出さない・旗・見直し・時計はかくせる）／たんけん課題（PSI 2つ）／ずかん（理科カード。初めて正解で1枚）。
+  画面は `src/components/screens/`、1問の画面は `components/round/`（`QuestionRound`＝こたえる→（理由）→解説）。
+- **記録**：練習の問題は `recordResult`（moduleId `today`・`explore`、skillId＝その問題のスキルID）。本番もぎは `mock-math`・`mock-sci`、たんけん課題は `psi-ensoku`・`psi-mebae`（`lib/record.ts` の `recordSet`。復習のスケジュールには入れない）。
+  送り方は手本の算数アプリと同じ（`services/progressRepository.ts` の `createSyncedStorage`）。**答えの値・問題の数字は送らない。**
+- **まちがいの型の名前は `src/lib/missTypes.ts` の `MISS`（PRISM が数える）。** diagnose の `miss` はここに集める。キーは英字ハイフン、表に出す名前は日本語（`missLabel`）。足すだけ（名前を変えない）。
+- 子どもの画面に正答率（％）・順位・他の子との比較・「できていない数」を出さない。個人ランキングは作らない。ほめ言葉は family の `lib/praise.ts`（努力・工夫をほめる）。
+- 色は白基調。算数は青（`brand`）、理科は緑（`sci`）。`prefers-reduced-motion` を守る。iPad 横・縦で崩さない。
+- localStorage のキーは `timss4_` ではじめる（`timss4_progress_v1`・`timss4_settings_v1`・`timss4_profile_v1`）。環境変数は `src/lib/portal.ts` だけが読む（共通ファイル `src/main.tsx` は kit の版）。
+- **`npm run verify`（`scripts/verify-items.ts`）**：算数20スキル×各level×3000回（`VERIFY_N` で回数を変えられる）で、答え方ごとの正しさ・診断・各スキル20通り以上・場面つき80%以上・cog の割合・DESIGN 7章の例1〜3が出ること、
+  算数のカード・見本、理科31スキルの カード・見本・問題6つ以上・id重複なし、PSI を種300個ぶん作って検査。
+- 1問だけ画面で見る道具：`npm run dev` で `/scripts/harness.html?skill=wn-place&kind=slots&lv=3&seed=2`（`kind` は答え方・`tpl` でテンプレート指定）。開発専用。
+- 動画・画像などの大きな素材は、このアプリの `public/` に入れない（共通置き場 `onokomachi/learning-media`）。
 
-（このアプリだけのことをここに書く）
+## 確かめ方
+- `npm run check`（学級ポータルのルール点検・型チェック・性質テスト・ビルド）
+- 共通ファイルを kit の版にそろえる: `npx learning-app-kit-platform fix`
 
 <!-- platform:begin（learning-app-kit が配る。手で書きかえない。直すときは kit の platform/CLAUDE.common.md） -->
 ## 学級ポータル共通のルール（learning-app-kit が配る。ここは手で書きかえない）

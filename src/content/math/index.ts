@@ -3,6 +3,8 @@ import type { Rng } from '../../lib/rng';
 import type { Gen, Lv } from './gen';
 import { genFdFraction, genFdDecimal } from './fd';
 import { genMsLength, genMsUnits, genMsArea } from './ms';
+import { genDtRead, genDtMake, genDtCompare, genDtMulti } from './dt';
+import { genGmLines, genGmShapes, genGmSolids } from './gm';
 import { genEqMissing, genEqModel, genEqPattern } from './eq';
 import { genWnPlace, genWnAddsub, genWnMuldiv, genWnProps, genWnCombine } from './wn';
 
@@ -21,6 +23,13 @@ export const MATH_GENERATORS: Record<string, Gen> = {
   'ms-length': genMsLength,
   'ms-units': genMsUnits,
   'ms-area': genMsArea,
+  'gm-lines': genGmLines,
+  'gm-shapes': genGmShapes,
+  'gm-solids': genGmSolids,
+  'dt-read': genDtRead,
+  'dt-make': genDtMake,
+  'dt-compare': genDtCompare,
+  'dt-multi': genDtMulti,
 };
 
 export function generateMath(skillId: string, level: Lv, rng: Rng): Item {

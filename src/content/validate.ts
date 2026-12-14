@@ -36,7 +36,7 @@ export function validateItem(item: Item, strictMiss = true): string[] {
 
   switch (a.kind) {
     case 'choice':
-      if (a.choices.length < 3 || a.choices.length > 6) e.push('選択肢の数が3〜6でない');
+      if (a.choices.length < 2 || a.choices.length > 6) e.push('選択肢の数が2〜6でない');
       if (!uniq(a.choices)) e.push('~選択肢が重複');
       if (a.choices.some((c) => !c.trim())) e.push('空の選択肢');
       if (!(a.correct >= 0 && a.correct < a.choices.length)) e.push('correct が範囲外');
@@ -145,7 +145,7 @@ export function validateItem(item: Item, strictMiss = true): string[] {
   // 推論の2段目
   if (item.reason) {
     const r = item.reason;
-    if (a.kind !== 'choice') e.push('reason は choice のあとだけ');
+    if (a.kind !== 'choice' && a.kind !== 'number' && a.kind !== 'multi') e.push('reason は choice・multi・number のあとだけ');
     if (!uniq(r.choices)) e.push('~理由の選択肢が重複');
     if (r.choices.length < 3 || !(r.correct >= 0 && r.correct < r.choices.length)) e.push('reason の correct が範囲外');
   }

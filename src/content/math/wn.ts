@@ -82,10 +82,29 @@ const place: Tpl[] = [
       const kind = lv === 1 ? 'max' : lv === 2 ? 'min' : 'closest';
       if (kind === 'closest') {
         const target = r.pick([1000, 2000, 3000, 4000, 5000, 6000, 7000]);
+        // 解説は この 問題の カードから 計算する（どの カードでも 正しい 文に なるように）
+        let low = -1, high = -1; // target より 小さい がわで いちばん 大きい 数／target 以上で いちばん 小さい 数
+        const perm = (rest: number[], acc: number[]) => {
+          if (rest.length === 0) {
+            if (acc[0] === 0) return;
+            const v = Number(acc.join(''));
+            if (v < target && v > low) low = v;
+            if (v >= target && (high < 0 || v < high)) high = v;
+            return;
+          }
+          rest.forEach((d, i) => perm([...rest.slice(0, i), ...rest.slice(i + 1)], [...acc, d]));
+        };
+        perm(four, []);
+        const parts: string[] = [];
+        if (low >= 0) parts.push(`${target} より 小さい がわで いちばん 近いのは ${low}（ちがい ${target - low}）`);
+        if (high >= 0) parts.push(`${target} より 大きい がわで いちばん 近いのは ${high}（ちがい ${high - target}）`);
+        const best = low < 0 ? high : high < 0 ? low : (target - low <= high - target ? low : high);
         return {
           cog: 'R', context: true, stem: `${four.join('、')} の カードを □□□□ に ならべて、${target} に いちばん 近い 数を 作ろう。`,
           ...slotsBest(r, '□□□□', four.map(String), `closest:${target}`),
-          explain: `${target} に 近いのは、千の位が ${target / 1000 - 1} か ${target / 1000} の 数。そのうえで のこりの カードを ならべて ${target} との ちがいを 小さくします。`,
+          explain: low >= 0 && high >= 0 && target - low === high - target
+            ? `${parts.join('。')}。ちがいが 同じ なので、どちらも 正解です。`
+            : `${parts.join('。')}。ちがいが 小さい ${best} が いちばん 近い 数です。`,
         };
       }
       return {
