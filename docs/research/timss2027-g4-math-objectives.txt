@@ -1,0 +1,96 @@
+content and cognitive domain per item as defined in this framework. However, the PSIs establish a
+way to assess these domains more deeply and authentically, relying on the shared context across
+items to guide students through multiple stages of the modeling cycle throughout the task. This
+prepares students to engage with more complex scenarios and contexts than could be achieved
+in a single TIMSS item. Further information on the characteristics of PSIs can be found in the
+TIMSS 2027 Guidelines for Developing PSIs.19
+TIMSS 2027 Mathematics Content Domains—Fourth Grade
+Three major content domains define the mathematics content for the TIMSS Mathematics fourth-
+grade assessment: number, measurement and geometry, and data. Whole numbers are the
+predominant component of the number domain; students at the fourth grade compute with whole
+numbers of reasonable size. Fourth-grade students work with familiar objects and understand the
+relationships between shapes and sizes. Students at the fourth grade manipulate data to read
+and create basic data displays and make comparisons between different representations of the
+same data or between different datasets.
+Number
+The number content domain consists of three topic areas such that the 50 percent of the
+assessment devoted to number is apportioned as follows:
+    • Whole numbers (25%)
+    • Expressions, simple equations, and relationships (15%)
+    • Fractions and decimals (10%)
+    Learning about whole numbers provides the foundation of mathematics in primary school.
+Introductory algebraic concepts are also part of the TIMSS assessment at the fourth grade,
+including understanding the use of unknowns in simple equations and an initial understanding
+                                                             TIMSS 2027 MATHEMATICS FR AMEWORK      9
+TIMSS 2027 FRAMEWORKS
+of variables and relationships between quantities. However, because quantities and measures
+of object properties often do not come in whole numbers, it is also important for students to
+understand fractions and decimals.
+Whole Numbers
+    1. Connect representations (i.e., words, symbols, and models including number lines),
+       compare numbers up to 6 digits, and understand place value.
+    2. Add and subtract up to 4-digit numbers.
+    3. Multiply (up to 3-digit by 1-digit and 2-digit by 2-digit numbers) and divide (up to 3-digit
+       by 1-digit numbers), including with a remainder.
+    4. Understand and use odd and even numbers, multiples and factors of numbers, round
+       numbers (up to the nearest powers of 10), and make estimates.
+    5. Combine two or more properties of numbers (e.g., place value, odd/even) or arithmetic
+       operations (e.g., double and add 5).
+Expressions, Simple Equations, and Relationships
+    1. Find the missing number or operation in a number sentence (e.g., 17 +        = 29).
+    2. Match or write expressions or number sentences to represent problem situations that
+       may involve unknowns.
+    3. Match, describe, or use relationships between numbers in a well-defined pattern (e.g.,
+       describe the relationship between adjacent terms of a sequence and generate whole
+       numbers given a rule).
+Fractions and Decimals
+    1. Describe a fraction as part of a whole or collection; connect different representations of
+       fractions (i.e., words, numbers, and models); compare fractions including with different
+       denominators; add and subtract simple fractions with the same denominators of 2, 3, 4,
+       5, 6, 8, 10, 12, or 100.
+    2. Connect different representations of decimals (i.e., words, numbers, and
+       models); compare decimals and relate decimals to fractions; add and subtract decimals
+       (up to two decimal places).
+Measurement and Geometry
+The two topic areas in measurement and geometry are as follows:
+    • Measurement (15%)
+    • Geometry (15%)
+    In primary school, measurement—the process of quantifying attributes of objects and
+phenomena—introduces performing basic calculations with length, mass, volume, and time,
+and using a ruler to measure length (standardized 10-centimeter onscreen ruler with millimeter
+gradation, which includes rotation and drag functionality). Spatial sense is integral to the study
+of geometry, and students analyze geometric relationships and use these relationships to draw
+conclusions about a variety of two-dimensional shapes and three-dimensional objects.
+                                                              TIMSS 2027 MATHEMATICS FR AMEWORK       10
+TIMSS 2027 FRAMEWORKS
+Measurement
+     1. Measure, estimate, add, and subtract lengths (e.g., millimeters, centimeters, meters,
+        kilometers).
+     2. Add and subtract mass (e.g., grams and kilograms), volume (e.g., milliliters and liters),
+        and time (e.g., minutes and hours); select appropriate types and sizes of units and read
+        scales.
+     3. Determine perimeters of polygons, areas of rectangles, areas of shapes covered with
+        squares or partial squares, and volumes filled with cubes.
+Geometry
+     1. Recognize and draw parallel and perpendicular lines, right angles, and angles smaller or
+        larger than a right angle; compare the relative size of angles.
+     2. Use elementary properties, including line symmetry, to describe and create common
+        two-dimensional shapes (i.e., circles, triangles, quadrilaterals, and other polygons).
+     3. Use elementary properties to describe three-dimensional objects (i.e., cubes,
+        rectangular solids, cones, cylinders, and spheres) and how they relate to their two-
+        dimensional representations.
+Data
+The data content domain consists of two topic areas:
+     • Single dataset (15%)
+     • Multiple datasets (5%)
+    The widespread availability of data in today’s information society has resulted in various visual
+displays of quantitative information, also commonly referred to as (data) visualizations. Thus,
+students need to understand that graphs and charts help organize information or categories and
+provide a way to compare data. At the fourth grade, students primarily interact with representations
+of single datasets, but they also begin to work with data from one or more sources.
+Single Datasets
+     1. Read data from tables, pictographs, bar graphs, line graphs, and pie charts.
+     2. Create or complete tables, pictographs, bar graphs, line graphs, and pie charts.
+     3. Compare different representations of the same dataset.
+Multiple Datasets
+     1. Combine or compare representations of two or more datasets.

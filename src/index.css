@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * 白基調で落ちついた配色。算数は青系・理科は緑系の差し色。
+ * 共通ファイル（Keypad・AppShell・GoalRing など）が使う bg-surface / text-content / border-line などのトークンもここで定義する。
+ */
+@theme inline {
+  --font-sans: "BIZ UDPGothic", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-content: var(--c-content);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-brand-strong: var(--c-brand-strong);
+  --color-on-brand: var(--c-on-brand);
+  --color-sci: #15803d;
+  --color-sci-soft: #ecfdf3;
+  --color-math: #1d4ed8;
+  --color-math-soft: #eff6ff;
+}
+
+@layer base {
+  :root,
+  body[data-theme='light'] {
+    --c-bg: #f8fafc;
+    --c-surface: #ffffff;
+    --c-surface-2: #f6f8fb;
+    --c-surface-3: #e9eef5;
+    --c-content: #1e293b;
+    --c-muted: #526277;
+    --c-faint: #76869b;
+    --c-line: #dde4ee;
+    --c-brand: #2563eb;
+    --c-brand-strong: #1d4ed8;
+    --c-on-brand: #ffffff;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply text-content font-sans antialiased;
+    background-color: var(--color-bg);
+    overscroll-behavior-y: none;
+  }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button, [role='button'] { white-space: nowrap; }
+}
+
+/* 子どもの画面の部品：押せるものは 44×44px 以上、字は 12px 以上 */
+.tap { min-height: 44px; min-width: 44px; }
+
+/* ドラッグする部品は スクロールと 取り合わない */
+.drag { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.drag:active { cursor: grabbing; }
+.no-select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* 分数の 表示（分子・分母を 縦に ならべる） */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 .12em; font-weight: 900; }
+.frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .18em .05em; }
+.frac > span:last-child { padding: .05em .18em 0; }
+
+@keyframes pop { 0% { transform: scale(.9); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+.pop { animation: pop .18s ease-out; }
+@keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(37,99,235,.35) } 50% { box-shadow: 0 0 0 6px rgba(37,99,235,0) } }
+.pulse-ring { animation: pulse-ring 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
