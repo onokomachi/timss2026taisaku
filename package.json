@@ -12,7 +12,8 @@
     "verify": "tsx scripts/verify-items.ts",
     "check": "npm run platform && npm run lint && npm run verify && npm run build",
     "platform": "learning-app-kit-platform check",
-    "prebuild": "npm run platform"
+    "prebuild": "npm run platform",
+    "catalog": "tsx scripts/export-catalog.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
