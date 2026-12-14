@@ -18,7 +18,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
-    "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/eb96fcc7588ba4c9c3c985c76bbb23b075f6d0b6.tar.gz",
+    "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/2d07702e595b208b1d9fa0adfff0de86d216d591.tar.gz",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
