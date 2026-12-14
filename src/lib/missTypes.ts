@@ -85,6 +85,7 @@ export const MISS = {
   'counting': 'かぞえまちがい',
   'reason-miss': '理由のえらびまちがい',
   'ruler-slip': '定規のあて方のずれ',
+  'clock-hands': '時計の長針と短針のとりちがえ',
   'other': 'その他',
 } as const;
 
