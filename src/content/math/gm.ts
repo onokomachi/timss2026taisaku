@@ -1,6 +1,8 @@
 /** 図形（gm）：直線と角・平面の図形・立体 */
-import { makeGen, mc, mm, nm, st, again, NAMES, type Tpl } from './gen';
+import { makeGen, mc, mm, nm, st, again, why, NAMES, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
+import { rulerFits } from '../validate';
+import { rulerItem } from './ms';
 
 const KANA = ['ア', 'イ', 'ウ', 'エ'];
 const seg = (cx: number, cy: number, deg: number, half = 42) => {
@@ -198,6 +200,83 @@ const solids: Tpl[] = [
   },
 ];
 
-export const genGmLines = makeGen('gm-lines', lines);
-export const genGmShapes = makeGen('gm-shapes', shapes);
-export const genGmSolids = makeGen('gm-solids', solids);
+// ---------------- 推論（R）と 定規（ruler）を 足した型 ----------------
+const linesR: Tpl[] = [
+  {
+    // 平行・垂直の つながりから 関係を 考える
+    name: 'trans', w: 0.65, f: (_lv, r) => {
+      const [x, y, z] = ['ア', 'イ', 'ウ'];
+      const cases = [
+        { r1: '垂直', r2: '垂直', ans: '平行', why: `${y}に 垂直な 2本の 直線は、同じ むきを むいて いるので けっして まじわらず、平行だから` },
+        { r1: '平行', r2: '垂直', ans: '垂直', why: `${x}は ${y}と 同じ むきなので、${y}に 垂直な ${z}とも 直角に まじわるから` },
+        { r1: '平行', r2: '平行', ans: '平行', why: `同じ ${y}に 平行な 2本の 直線は、同じ むきを むいて いるので おたがいにも 平行だから` },
+      ];
+      const c = r.pick(cases);
+      const others = ['平行', '垂直', 'どちらとも いえない'].filter((t) => t !== c.ans);
+      return {
+        cog: 'R', context: true,
+        stem: `町の 道路を 直線と 考えます。${x}の 道は ${y}の 道と ${c.r1}です。${y}の 道は ${z}の 道と ${c.r2}です。（3本とも 同じ 平面の 上に あります）${x}の 道と ${z}の 道は、どんな 関係ですか。`,
+        ...mc(r, c.ans, others.map((t) => [t, 'perp-par', '1本ずつ 図に かいて、むきを たしかめよう。平行は 同じ むき、垂直は 直角に まじわるよ。'] as [string, 'perp-par', string]), { fixed: ['平行', '垂直', 'どちらとも いえない'] }),
+        reason: why(c.why, ['直線の 長さが 分からないと 関係は 決まらないから', `${x}と ${z}は はなれて いるので 関係は ないから`]),
+        explain: `${x}と ${y}は ${c.r1}、${y}と ${z}は ${c.r2}。だから ${x}と ${z}は ${c.ans}。`,
+      };
+    },
+  },
+  {
+    // 定規で 平行な 2本の はばを はかる
+    name: 'ruler-gap', w: 0.9, f: (lv, r) => {
+      const mm = r.int(2, 8) * 10 + r.pick([0, 5]), angle = lv === 1 ? 0 : r.pick([-1, 1]) * r.int(10, 40);
+      if (!rulerFits(mm, angle)) return again();
+      return rulerItem(r, mm, angle, 'mm', 'はば', true, {
+        cog: 'A',
+        stem: 'ノートの 平行な 2本の 線に、垂直に 1本の 線を ひきました。この 線の 長さが、平行な 2本の 線の あいだの はばです。画面の 定規を 回して、この 線の 長さを はかろう（答えは mm）。',
+        explain: `平行な 2本の 線の はばは どこで はかっても 同じ。垂直な 線を 定規で はかると ${mm}mm でした。`,
+      });
+    },
+  },
+];
+
+const shapesR: Tpl[] = [
+  {
+    // 線対称か どうか ＋ 理由
+    name: 'symq', w: 0.55, f: (_lv, r) => {
+      const shapes: { n: string; sym: boolean }[] = [
+        { n: '長方形', sym: true }, { n: '正方形', sym: true }, { n: '二等辺三角形', sym: true }, { n: '円', sym: true },
+        { n: '平行四辺形', sym: false }, { n: '直角三角形（辺の 長さが ぜんぶ ちがう もの）', sym: false }, { n: '台形（4つの 辺の 長さが ぜんぶ ちがう もの）', sym: false },
+      ];
+      const c = r.pick(shapes);
+      return {
+        cog: 'R', context: true,
+        stem: `おり紙で ${c.n}を 作りました。${c.n.split('（')[0]}は 線対称な 図形でしょうか。`,
+        ...mc(r, c.sym ? '線対称である' : '線対称では ない', [[c.sym ? '線対称では ない' : '線対称である', 'sym-axis', '折って ぴったり 重なる 線（対称の 軸）が あるかを 考えよう。'], ['どちらとも いえない', 'sym-axis', '折って 重なるか どうかで 決められるよ。']], { fixed: ['線対称である', '線対称では ない', 'どちらとも いえない'], max: 3 }),
+        reason: c.sym
+          ? why('折ると 左右（上下）が ぴったり 重なる 直線（対称の 軸）が あるから', ['辺の 数が 多いから', '面積が 大きいから'])
+          : why('どんな 直線で 折っても、ぴったりは 重ならないから', ['辺の 数が 少ないから', '向かいあう 辺が 平行だから']),
+        explain: c.sym ? `${c.n.split('（')[0]}は 折って ぴったり 重なる 対称の 軸が あるので 線対称です。` : `${c.n.split('（')[0]}は どこで 折っても ぴったり 重ならないので 線対称では ありません。`,
+      };
+    },
+  },
+];
+
+const solidsR: Tpl[] = [
+  {
+    // 展開図で 1れつに ならんだ 4つの 面は、1つ とばした 面が 向かいあう
+    name: 'net-why', w: 0.55, f: (_lv, r) => {
+      const top = r.int(0, 3), bottom = r.int(0, 3), labels = r.shuffle(['あ', 'い', 'う', 'え', 'お', 'か']);
+      const mark = r.pick([1, 2, 3, 4]), opp = [5, 3, 4, 1, 2, 0][mark]!;
+      const others = [0, 1, 2, 3, 4, 5].filter((i) => i !== mark && i !== opp);
+      return {
+        cog: 'R', context: true,
+        stem: `さいころを 作る 工作です。立方体の 展開図の 色の ついた「${labels[mark]}」の 面と 向かいあう 面は どれですか。`,
+        figure: { type: 'svg', name: 'net', params: { top, bottom, labels: labels.join(','), mark } },
+        ...mc(r, labels[opp]!, r.sample(others, 3).map((i) => [labels[i]!, 'net-opposite', '展開図を 折りたたむと どう なるか 考えよう。となりあう 面は 向かいあわないよ。'] as [string, 'net-opposite', string])),
+        reason: why('1れつに ならんだ 4つの 面では、1つ とばした 面どうしが 向かいあうから', ['となりあう 面どうしが 向かいあうから', 'いちばん はしの 面と はしの 面が 向かいあうから']),
+        explain: '1れつに ならんだ 4つの 面を まく ように 折ると、1つ とばした 面が 向かいあいます。',
+      };
+    },
+  },
+];
+
+export const genGmLines = makeGen('gm-lines', [...lines, ...linesR]);
+export const genGmShapes = makeGen('gm-shapes', [...shapes, ...shapesR]);
+export const genGmSolids = makeGen('gm-solids', [...solids, ...solidsR]);

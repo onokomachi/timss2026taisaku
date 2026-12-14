@@ -2,7 +2,7 @@
  * 算数の問題ジェネレーターの道具。1スキル＝いくつかの「型（Tpl）」。型は (level, rng) から Draft を返す。
  * makeGen が型を選び、id・skillId・level を付け、validateItem で検査して、だめなら作りなおす。
  */
-import type { Answer, Item } from '../types';
+import type { Answer, Item, ReasonStep } from '../types';
 import type { Rng } from '../../lib/rng';
 import type { MissKey } from '../../lib/missTypes';
 import { validateItem } from '../validate';
@@ -79,6 +79,11 @@ export function makeGen(skillId: string, tpls: readonly Tpl[]): Gen {
     for (let k = 0; k < 80; k++) {
       let d: Draft;
       try { d = tpl.f(lv, r); } catch (e) { if (e === RETRY) { st.retries++; continue; } throw e; }
+      // 推論の2段目の選択肢は、正解が いつも 先頭に ならないよう まぜる
+      if (d.reason) {
+        const rs = d.reason, cs = r.shuffle(rs.choices);
+        d = { ...d, reason: { ...rs, choices: cs, correct: cs.indexOf(rs.choices[rs.correct]!) } };
+      }
       const scene = TUNE[key]?.scene;
       if (scene && !d.context) d = { ...d, stem: scene + d.stem, context: true };
       const item: Item = { ...d, id: '', skillId, level: lv };
@@ -115,6 +120,8 @@ export interface McOpt {
   order?: 'shuffle' | 'num' | 'keep';
   /** 選択肢の数（正解をふくむ）。多すぎるぶんは切る */
   max?: number;
+  /** 選択肢を この順に ならべる（正解が いつも 先頭に ならないように。ここに ない ものは うしろ） */
+  fixed?: readonly string[];
 }
 
 /** 1つえらぶ。wrongs は文字か [文字, miss, hint]。正解と同じ文字・重複は取りのぞく */
@@ -134,11 +141,17 @@ export function mc(r: Rng, correct: string, wrongs: readonly W[], o: McOpt = {})
   const keepW = [...withD, ...r.shuffle(plain)].slice(0, max - 1);
   let all: { t: string; ok: boolean; d?: [MissKey, string] }[] = [...keepW.map((w) => ({ ...w, ok: false })), { t: correct, ok: true }];
   if (o.order === 'num') all.sort((a, b) => Number(a.t.replace(/[^\d.]/g, '')) - Number(b.t.replace(/[^\d.]/g, '')));
+  else if (o.fixed) { const pos = (t: string) => { const i = o.fixed!.indexOf(t); return i < 0 ? 99 : i; }; all.sort((a, b) => pos(a.t) - pos(b.t)); }
   else if (o.order === 'keep') all = [...all.filter((x) => x.ok), ...all.filter((x) => !x.ok)];
   else all = r.shuffle(all);
   const diagnose: Diag = [];
   all.forEach((x, i) => { if (x.d) diagnose.push({ when: String(i), miss: x.d[0], hint: x.d[1] }); });
   return { answer: { kind: 'choice', choices: all.map((x) => x.t), correct: all.findIndex((x) => x.ok) }, ...(diagnose.length ? { diagnose } : {}) };
+}
+
+/** 推論の2段目「そう考えた理由を えらぼう」。correct を先頭に書く（makeGen がまぜる） */
+export function why(correct: string, wrongs: readonly string[], prompt = 'そう 考えた 理由を えらぼう'): ReasonStep {
+  return { prompt, choices: [correct, ...wrongs], correct: 0 };
 }
 
 /** すべてえらぶ */

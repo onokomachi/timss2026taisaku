@@ -1,5 +1,5 @@
 /** データ（dt）：読む・つくる・あらわし方をくらべる・2つのデータ */
-import { makeGen, mc, mm, nm, od, st, again, sum, NAMES, type Tpl } from './gen';
+import { makeGen, mc, mm, nm, od, st, again, sum, why, NAMES, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
 import type { Figure } from '../types';
 
@@ -351,7 +351,88 @@ const dtMulti: Tpl[] = [
   },
 ];
 
-export const genDtRead = makeGen('dt-read', dtRead);
-export const genDtMake = makeGen('dt-make', dtMake);
+// ---------------- 推論（R）の型：TIMSS 2027 の「推論」を 約20% に するための 足し ----------------
+const dtReadR: Tpl[] = [
+  {
+    // グラフから「言えること」と「言えないこと」を 分ける
+    name: 'claim', w: 0.65, f: (lv, r) => {
+      const s = pickSet(r), n = 4, step = stepFor(lv, r), cats = r.sample(s.cats, n), vals = barVals(r, n, step);
+      const hi = vals.indexOf(Math.max(...vals)), lo = vals.indexOf(Math.min(...vals));
+      const mid = [0, 1, 2, 3].filter((i) => i !== hi && i !== lo);
+      const [p] = r.sample(NAMES, 1);
+      const rightsAll = [
+        `${cats[hi]}が いちばん 多い`,
+        `${cats[lo]}は ${cats[hi]}より ${vals[hi]! - vals[lo]!}${s.unit} 少ない`,
+        `${cats[mid[0]!]}と ${cats[mid[1]!]}を あわせると ${vals[mid[0]!]! + vals[mid[1]!]!}${s.unit}`,
+      ];
+      const wrongs: [string, 'rep-mismatch' | 'data-diff' | 'other', string][] = [
+        [`${cats[mid[0]!]}が いちばん 多い`, 'rep-mismatch', '棒が いちばん 高い ものを 見つけよう。'],
+        [`${cats[lo]}は ${cats[hi]}より ${vals[hi]! - vals[lo]! + step}${s.unit} 少ない`, 'data-diff', 'ちがいは ひき算で たしかめよう。'],
+        [`来月は ${cats[hi]}が もっと 多く なる`, 'other', 'グラフに かいて あるのは 今の 数だけ。これからの ことは グラフからは 言えないよ。'],
+      ];
+      const rights = r.sample(rightsAll, r.int(2, 3));
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんの クラスで「${s.what}」を 調べて 棒グラフに しました。このグラフから「言える こと」を、すべて えらぼう。`,
+        figure: barsFig(s.what, cats, vals, step, s.unit),
+        ...mm(r, rights, wrongs, { missing: ['rep-mismatch', '言える ことが まだ あるよ。1つずつ 数で たしかめよう。'] }),
+        reason: why('グラフに かいて ある 数から たしかめられる ことだけを えらぶ', ['これから どうなりそうかも 考えて えらぶ', 'いちばん 長い 棒の ことだけを えらぶ'], 'こたえを えらぶ ときに 大切な ことを えらぼう'),
+        explain: `棒の 高さを 読んで たしかめます。グラフからは「これから どう なるか」は 分かりません。`,
+      };
+    },
+  },
+];
+
+const dtMakeR: Tpl[] = [
+  {
+    // たての 目もりの 間かくで 見え方が かわる
+    name: 'scale-look', w: 0.55, f: (_lv, r) => {
+      const s = pickSet(r), cats = r.sample(s.cats, 2), a = r.int(40, 70), d = r.int(2, 6);
+      const [p] = r.sample(NAMES, 1);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは「${s.what}」の ${cats[0]}と ${cats[1]}を 棒グラフに しました。たての 1目もりは 10${s.unit}です。同じ データを、1目もりを 1${s.unit}に して かきなおすと、2本の 棒の 長さの ちがいは どう 見えますか。`,
+        figure: { type: 'bars', title: s.what, labels: cats, values: [a, a + d], max: Math.ceil((a + d + 10) / 10) * 10, step: 10, unit: s.unit },
+        ...mc(r, 'ちがいが 大きく 見える', [['ちがいが 小さく 見える', 'graph-scale', '目もりを 細かくすると、同じ ちがいでも 棒の 長さの ちがいが どう 見えるか 考えよう。'], ['まったく 同じに 見える', 'graph-scale', '目もりを 細かくすると、棒の 長さの ちがいが はっきり 見えるよ。']], { fixed: ['ちがいが 小さく 見える', 'ちがいが 大きく 見える', 'まったく 同じに 見える'], max: 3 }),
+        reason: why('1目もりが 小さくなると、同じ ちがい（数）でも 棒の 長さの ちがいが 大きく 見えるから', ['数の ちがいが 大きく かわるから', '棒の 数が ふえるから']),
+        explain: `数の ちがいは ${d}${s.unit}で かわりません。でも 1目もりを 小さくすると、${d}${s.unit}ぶんの 長さが 大きく 見えます。グラフを 見るときは たての 目もりも たしかめよう。`,
+      };
+    },
+  },
+];
+
+const dtMultiR: Tpl[] = [
+  {
+    // 2つの グループの 表から「言えること」
+    name: 'two-claim', w: 0.55, f: (_lv, r) => {
+      const { days, a, b } = twoGroups(r, 4, 3, 16);
+      const A = sum(a), B = sum(b), k = r.int(0, 3);
+      if (a[k] === b[k] || A === B) return again();
+      if (!days.some((_, i) => b[i]! <= a[i]!) || !days.some((_, i) => b[i]! > a[i]!)) return again();
+      const bigDay = a[k]! > b[k]! ? '1組' : '2組', smallDay = bigDay === '1組' ? '2組' : '1組', bigTot = A > B ? '1組' : '2組';
+      const rightsAll = [
+        `${days[k]}曜日は ${bigDay}の ほうが ${Math.abs(a[k]! - b[k]!)}冊 多い`,
+        `4日間の 合計は、1組が ${A}冊、2組が ${B}冊`,
+        `4日間では ${bigTot}の ほうが 多く かりた`,
+      ];
+      const wrongs: [string, 'combine-miss' | 'data-diff' | 'other', string][] = [
+        [`${days[k]}曜日は ${smallDay}の ほうが ${Math.abs(a[k]! - b[k]!)}冊 多い`, 'data-diff', '同じ 曜日の 2つの 数を 見くらべよう。'],
+        ['どの 日も 2組の ほうが 1組より 多い', 'combine-miss', '1日ごとに 2つの 数を くらべてみよう。'],
+        [`来週も ${bigTot}の ほうが 多く かりる`, 'other', '表に あるのは 先週の 数だけ。来週の ことは 表からは 言えないよ。'],
+      ];
+      return {
+        cog: 'R', context: true,
+        stem: '1組と 2組が 先週 かりた 本の 数の 表です。この 表から「言える こと」を、すべて えらぼう。',
+        figure: tableFig(['曜日', ...days], [['1組', ...a], ['2組', ...b]]),
+        ...mm(r, r.sample(rightsAll, 2), wrongs, { missing: ['combine-miss', '言える ことが まだ あるよ。1つずつ 表の 数で たしかめよう。'] }),
+        reason: why('表の 数から たしかめられる ことだけを えらぶ（これからの ことは 言えない）', ['これから どうなるかも 予想して えらぶ', '1日 ぶんの 数だけで 決める']),
+        explain: `表の 数を たして、くらべて たしかめます。1組は ${a.join('＋')}＝${A}、2組は ${b.join('＋')}＝${B}。`,
+      };
+    },
+  },
+];
+
+export const genDtRead = makeGen('dt-read', [...dtRead, ...dtReadR]);
+export const genDtMake = makeGen('dt-make', [...dtMake, ...dtMakeR]);
 export const genDtCompare = makeGen('dt-compare', dtCompare);
-export const genDtMulti = makeGen('dt-multi', dtMulti);
+export const genDtMulti = makeGen('dt-multi', [...dtMulti, ...dtMultiR]);

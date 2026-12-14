@@ -3,12 +3,13 @@ import React, { useState } from 'react';
 import { BookMarked, Lock } from 'lucide-react';
 import { AppShell } from '../shared/AppShell';
 import { SKILLS, SCI_MODULES } from '../../content/skills';
-import { SCI_CARDS } from '../../content/sci';
+import { content } from '../../lib/contentLoader';
 import { useProfileStore } from '../../store/profileStore';
 import { KnowCardView } from './KnowCardView';
 
 export const ZukanScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   const zukan = useProfileStore((s) => s.zukan);
+  const { SCI_CARDS } = content();
   const [open, setOpen] = useState<string | null>(null);
   const got = Object.keys(zukan).length;
   const card = open ? SCI_CARDS.find((c) => c.skillId === open) : null;

@@ -11,7 +11,7 @@ export const ReasonAns: React.FC<{ step: ReasonStep; i: number | null; onPick: (
         const sel = i === k, ok = reveal && k === step.correct, bad = reveal && sel && k !== step.correct;
         return (
           <button key={k} role="radio" aria-checked={sel} disabled={locked} onClick={() => onPick(k)}
-            className={`tap w-full text-left rounded-2xl border-2 px-4 py-3 min-h-[56px] font-bold text-lg ${ok ? 'border-emerald-500 bg-emerald-50' : bad ? 'border-rose-400 bg-rose-50' : sel ? 'border-brand bg-math-soft' : 'border-line bg-surface hover:border-faint'}`}>
+            className={`tap w-full text-left whitespace-normal rounded-2xl border-2 px-4 py-3 min-h-[56px] font-bold text-lg ${ok ? 'border-emerald-500 bg-emerald-50' : bad ? 'border-rose-400 bg-rose-50' : sel ? 'border-brand bg-math-soft' : 'border-line bg-surface hover:border-faint'}`}>
             <RichText text={c} />
           </button>
         );

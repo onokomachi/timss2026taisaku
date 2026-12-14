@@ -5,16 +5,14 @@
 import { getDueSkills, isMastered, type ReviewState } from 'learning-app-kit/review';
 import type { Item, KnowCard, WorkedExample } from '../content/types';
 import { SKILLS, SKILL_BY_ID } from '../content/skills';
-import { generateMath } from '../content/math';
-import { MATH_CARDS, MATH_EXAMPLES } from '../content/math/cards';
-import { SCI_ITEMS, SCI_CARDS, SCI_EXAMPLES } from '../content/sci';
+import { content, contentReady } from './contentLoader';
 import type { Rng } from './rng';
 import type { SkillMastery } from '../store/progressStore';
 
 export type Lv = 1 | 2 | 3;
 export const isMathSkill = (id: string) => SKILL_BY_ID[id]?.subject === 'math';
-export const cardOf = (skillId: string): KnowCard | undefined => (isMathSkill(skillId) ? MATH_CARDS : SCI_CARDS).find((c) => c.skillId === skillId);
-export const exampleOf = (skillId: string): WorkedExample | undefined => (isMathSkill(skillId) ? MATH_EXAMPLES : SCI_EXAMPLES).find((c) => c.skillId === skillId);
+export const cardOf = (skillId: string): KnowCard | undefined => (isMathSkill(skillId) ? content().MATH_CARDS : content().SCI_CARDS).find((c) => c.skillId === skillId);
+export const exampleOf = (skillId: string): WorkedExample | undefined => (isMathSkill(skillId) ? content().MATH_EXAMPLES : content().SCI_EXAMPLES).find((c) => c.skillId === skillId);
 
 /** 連続ノーミスの数から 難しさ（level）を決める */
 export function levelFor(m: SkillMastery | undefined): Lv {
@@ -26,8 +24,8 @@ export function levelFor(m: SkillMastery | undefined): Lv {
 const history: Record<string, string[]> = {};
 /** 理科は問題が決まった数しかないので、さいきん出した問題をさけてえらぶ */
 export function pickItem(skillId: string, level: Lv, rng: Rng): Item {
-  if (isMathSkill(skillId)) return generateMath(skillId, level, rng);
-  const all = SCI_ITEMS.filter((i) => i.skillId === skillId);
+  if (isMathSkill(skillId)) return content().generateMath(skillId, level, rng);
+  const all = content().SCI_ITEMS.filter((i) => i.skillId === skillId);
   if (all.length === 0) throw new Error(`問題が無い: ${skillId}`);
   const seen = (history[skillId] ??= []);
   let pool = all.filter((i) => !seen.includes(i.id));
@@ -51,17 +49,30 @@ export interface PickState {
   now?: number;
 }
 
-const ALL = SKILLS.filter((s) => (isMathSkill(s.id) ? true : SCI_ITEMS.some((i) => i.skillId === s.id))).map((s) => s.id);
+/**
+ * 出せるスキルの一覧。理科の問題データが読みこまれる前（ホームの最初の表示）は、理科もすべて出せるものとして数える
+ * （検査で 理科31スキルすべてに 問題が あることを 見ている）。読みこみが終わったら 実際のデータで決めて 覚える。
+ */
+let allCache: string[] | null = null;
+export function allSkillIds(): string[] {
+  if (allCache) return allCache;
+  const ready = contentReady();
+  const ids = SKILLS.filter((s) => (isMathSkill(s.id) || !ready ? true : content().SCI_ITEMS.some((i) => i.skillId === s.id))).map((s) => s.id);
+  if (ready) allCache = ids;
+  return ids;
+}
 
 /** 復習の時期が来たスキル（期限超過の大きい順）。熟達ずみなら「わすれかけ」、まだなら「にがて」 */
 export function dueSkills(st: PickState): { skillId: string; kind: 'forgetting' | 'weak' }[] {
   const local = getDueSkills(st.review, { now: st.now ?? Date.now() }).map((d) => d.skillId);
-  const ids = [...new Set([...(st.serverDue ?? []), ...local])].filter((id) => ALL.includes(id));
+  const all = allSkillIds();
+  const ids = [...new Set([...(st.serverDue ?? []), ...local])].filter((id) => all.includes(id));
   return ids.map((id) => ({ skillId: id, kind: isMastered(st.mastery[id] ? { attempts: st.mastery[id]!.attempts, corrects: st.mastery[id]!.corrects, perfectStreak: st.mastery[id]!.perfectStreak } : undefined) ? 'forgetting' : 'weak' }));
 }
 
 /** きょうの5問：わすれかけ2＋まだ2＋新しい1。算数と理科・分野をまぜる */
 export function pickToday5(st: PickState, rng: Rng): Picked[] {
+  const ALL = allSkillIds();
   const used = new Set<string>();
   const out: Picked[] = [];
   const lv = (id: string) => levelFor(st.mastery[id]);
@@ -116,6 +127,7 @@ function weightedDistinct(pool: string[], n: number, w: (id: string) => number, 
 
 /** 本番もぎの1ブロック（約12問）。内容領域の割合・cog（知識40・応用40・推論20）を枠組みに近づける */
 export function buildMockBlock(subject: 'math' | 'sci', rng: Rng, n = 12): Item[] {
+  const ALL = allSkillIds();
   const sciSkills = ALL.filter((id) => SKILL_BY_ID[id]?.subject === 'sci');
   const skills = subject === 'math'
     ? weightedDistinct(MATH_SKILLS, n, () => 1, rng)

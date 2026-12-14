@@ -1,5 +1,5 @@
 /** 分数と小数（fd） */
-import { makeGen, mc, mm, nm, od, st, slotsBest, NAMES, again, type Tpl } from './gen';
+import { makeGen, mc, mm, nm, od, st, slotsBest, NAMES, again, why, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -179,6 +179,68 @@ const decimal: Tpl[] = [
   },
 ];
 
-export const genFdFraction = makeGen('fd-fraction', fraction);
-export const genFdDecimal = makeGen('fd-decimal', decimal);
+// ---------------- 推論（R）の型：TIMSS 2027 の「推論」を 約20% に するための 足し ----------------
+const fractionR: Tpl[] = [
+  {
+    // 分子が 同じ 分数の 大きさくらべ（1/3 と 1/4 など）→ 理由
+    name: 'unitcmp', w: 0.5, f: (_lv, r) => {
+      const d1 = r.pick([3, 4, 5, 6, 8, 10]), d2 = r.pick([3, 4, 5, 6, 8, 10]);
+      if (d1 === d2) return again();
+      const n = r.int(1, Math.min(d1, d2) - 1), food = r.pick(FOODS), [p, q] = r.sample(NAMES, 2);
+      const big = d1 < d2 ? p : q;
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは ${food}の ${fr(n, d1)}、${q}さんは 同じ ${food}の ${fr(n, d2)} を 食べました。たくさん 食べたのは どちらですか。`,
+        ...mc(r, `${big}さん`, [[`${big === p ? q : p}さん`, 'frac-denom-big', '分母が 大きいと、1つ分は 小さく なるよ。同じ 大きさに 分ける 数が 多いほど 1つ分は 小さいよ。'], ['同じ', 'frac-whole', '分母が ちがうと、1つ分の 大きさが ちがうよ。']], { max: 3 }),
+        reason: why('分子が 同じ ときは、分母が 小さい ほうが 1つ分が 大きいから（少ない 数に 分けた ほうが 1つ分が 大きい）', ['分母が 大きい ほうが 大きい 数だから', '分子が 同じ なので 同じ 大きさだから']),
+        explain: `分子が どちらも ${n}。${d1}つに 分けた 1つ分と ${d2}つに 分けた 1つ分では、分ける 数が 少ない ほうが 1つ分が 大きい。だから ${fr(n, Math.min(d1, d2))} の ほうが 大きく、${big}さんの 勝ち。`,
+      };
+    },
+  },
+  {
+    // 同じ 大きさの 分数を すべて えらぶ（1/2 ＝ 2/4 ＝ 3/6 …）
+    name: 'halfsame', w: 0.45, f: (_lv, r) => {
+      const [b, d0] = r.pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]] as const), food = r.pick(FOODS);
+      const rights = [2, 3, 4].filter((k) => d0 * k <= 12).map((k) => fr(b * k, d0 * k));
+      const same = (x: string) => { const [n, d] = x.split('/').map(Number) as [number, number]; return n * d0 === b * d; };
+      const pool = [fr(b + 1, d0 + 1), fr(b + 2, d0 + 2), fr(b, d0 * 2), fr(b * 2, d0 * 3), fr(b + 1, d0 * 2), fr(b * 2, d0 + 1)].filter((x) => !same(x));
+      const picked = r.sample(rights, Math.min(rights.length, 3));
+      if (picked.length < 2 || [...new Set(pool)].length < 3) return again();
+      const ws = r.sample([...new Set(pool)], 6 - picked.length > 3 ? 3 : 6 - picked.length);
+      return {
+        cog: 'R', context: true,
+        stem: `${food}を ${d0}つに 同じ 大きさに 切って、${b}つ 食べました。食べた 大きさと 同じ 大きさの 分数を、すべて えらぼう。`,
+        ...mm(r, picked, ws.map((x) => [x, x.startsWith(`${b + 1}/`) || x.startsWith(`${b + 2}/`) ? 'frac-denom-add' : 'frac-whole', '分母と 分子に 同じ 数を たしても 大きさは かわらないとは かぎらないよ。同じ 数を かけて たしかめよう。'] as [string, 'frac-denom-add' | 'frac-whole', string]), { missing: ['frac-whole', '同じ 大きさの 分数は まだ あるよ。分母と 分子に 同じ 数を かけてみよう。'] }),
+        reason: why('全体を もっと 細かく 分けても、食べた 大きさは かわらない。分子と 分母に 同じ 数を かけると 同じ 大きさに なるから', ['分子と 分母に 同じ 数を たすと 同じ 大きさに なるから', '分母が 大きいほど 大きい 分数に なるから'], 'どうして そう いえるか えらぼう'),
+        explain: `${fr(b, d0)} の 分子と 分母に 同じ 数を かけると ${rights.join('、')} など、同じ 大きさに なります。たす・ひく では 大きさが かわります。`,
+      };
+    },
+  },
+];
+
+const decimalR: Tpl[] = [
+  {
+    // 小数と 分数が 同じ 大きさに なる くみあわせ（0.7 ＝ 7/10）
+    name: 'same-pair', w: 0.5, f: (lv, r) => {
+      const [p] = r.sample(NAMES, 1);
+      const hund = lv >= 2 && r.chance(0.5);
+      const k = hund ? r.pick([13, 23, 35, 47, 52, 68, 74, 89, 96]) : r.int(2, 9);
+      const v = `0.${k}`, f = hund ? `${k}/100` : `${k}/10`;
+      const ok = `${v} と ${f}`;
+      const wrongs: [string, 'dec-frac' | 'dec-align', string][] = hund
+        ? [[`${v} と ${k}/10`, 'dec-frac', '小数第2位まで ある 数は、分母が 100の 分数に なるよ。'], [`0.${String(k).split('').reverse().join('')} と ${f}`, 'dec-align', '小数点の 右の 数字は、左から じゅんに 読もう。'], [`${v} と 1/${k}`, 'dec-frac', '分子は 小数点の 右の 数字だよ。分母に しては いけないよ。']]
+        : [[`${v} と ${k}/100`, 'dec-frac', '0.1 は 1/10。分母は 10だよ。'], [`${v} と 1/${k}`, 'dec-frac', '分子は 小数点の 右の 数字だよ。分母に しては いけないよ。'], [`0.0${k} と ${f}`, 'dec-align', '0.0 のように 0を 足すと、ちがう 大きさに なるよ。']];
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは、1m の テープの 長さを 小数と 分数で あらわしました。同じ 長さを あらわして いる くみあわせは どれですか。`,
+        ...mc(r, ok, wrongs),
+        reason: why(hund ? '1を 100こに 分けた 1こ分が 0.01 で 1/100。だから 0.01 が ' + k + 'こ分は ' + k + '/100 だから' : '1を 10こに 分けた 1こ分が 0.1 で 1/10。だから 0.1 が ' + k + 'こ分は ' + k + '/10 だから', ['分母の 数は 小数点の 右の 数字と 同じに なるから', '分子と 分母を 入れかえると 同じ 大きさに なるから']),
+        explain: hund ? `0.01 ＝ 1/100。0.01 が ${k}こ分で 0.${k} ＝ ${k}/100。` : `0.1 ＝ 1/10。0.1 が ${k}こ分で 0.${k} ＝ ${k}/10。`,
+      };
+    },
+  },
+];
+
+export const genFdFraction = makeGen('fd-fraction', [...fraction, ...fractionR]);
+export const genFdDecimal = makeGen('fd-decimal', [...decimal, ...decimalR]);
 void gcd;

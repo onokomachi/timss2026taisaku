@@ -1,5 +1,5 @@
 /** 測定（ms）：長さ・重さ/かさ/時間・まわり/面積/体積 */
-import { makeGen, mc, nm, od, NAMES, again, fmt, type Tpl } from './gen';
+import { makeGen, mc, nm, od, NAMES, again, fmt, why, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
 import { rulerFits } from '../validate';
 
@@ -9,27 +9,32 @@ const t2 = (h: number, m: number) => (m === 0 ? `${h}時` : `${h}時${m}分`);
 // ---------------- ms-length ----------------
 const THINGS = ['葉っぱ', 'えんぴつ', 'ひも', 'クリップ', 'はし', 'リボン', 'わりばし', 'ストロー'];
 
-const rulerItem = (r: Rng, mm: number, angle: number, unit: 'mm' | 'cm', thing: string, ctx = true) => {
+const RULER_STEMS = [
+  (thing: string, unit: string) => `ななめに おいた ${thing}の 長さを、画面の 定規を ドラッグと 回すつまみで あわせて はかろう。答えは ${unit === 'cm' ? 'cm（小数で）' : 'mm'}で 入れよう。`,
+  (thing: string, unit: string) => `${thing}の 長さを 画面の 定規で はかります。定規を 回して ${thing}に そわせ、はしを 0の 目もりに あわせよう。答えは ${unit === 'cm' ? 'cm（小数で）' : 'mm'}で 入れよう。`,
+  (thing: string, unit: string) => `${thing}が ななめに おいて あります。定規を 動かして、はしと はしの 目もりを 読もう。1mm の 目もりまで 見て、${unit === 'cm' ? 'cm（小数で）' : 'mm'}で 答えよう。`,
+];
+export const rulerItem = (r: Rng, mm: number, angle: number, unit: 'mm' | 'cm', thing: string, ctx = true, o: { stem?: string; cog?: 'K' | 'A'; explain?: string } = {}) => {
   const cm = mm / 10;
   return {
-    cog: 'K' as const, context: ctx,
-    stem: `ななめに おいた ${thing}の 長さを、画面の 定規を ドラッグと 回すつまみで あわせて はかろう。答えは ${unit === 'cm' ? 'cm（小数で）' : 'mm'}で 入れよう。`,
+    cog: (o.cog ?? 'K') as 'K' | 'A', context: ctx,
+    stem: o.stem ?? r.pick(RULER_STEMS)(thing, unit),
     answer: { kind: 'ruler' as const, lengthMm: mm, angleDeg: angle, tolerance: 1, unit },
     diagnose: [
       { when: 'plus:10', miss: 'ruler-zero' as const, hint: '定規の 0の 目もりから はかっているかな。1の 目もりから はかると 1cm（10mm）多く 読んでしまうよ。' },
       { when: 'unit', miss: 'ruler-unit' as const, hint: unit === 'cm' ? 'cm と mm を まちがえていないかな。10mm が 1cm だよ。' : 'mm と cm を まちがえていないかな。1cm は 10mm だよ。' },
     ],
-    explain: `${thing}の はしを 定規の 0に あわせて、もう一方の はしの 目もりを 読みます。${mm}mm（＝${cm}cm）。1mm の 目もりまで 読もう。`,
+    explain: o.explain ?? `${thing}の はしを 定規の 0に あわせて、もう一方の はしの 目もりを 読みます。${mm}mm（＝${cm}cm）。1mm の 目もりまで 読もう。`,
   };
 };
 
 const length: Tpl[] = [
   {
-    name: 'ruler', w: 2.2, f: (lv, r) => {
+    name: 'ruler', w: 4.8, f: (lv, r) => {
       const mm = lv === 1 ? r.int(2, 9) * 10 + r.pick([0, 5]) : r.int(23, 98);
       const angle = lv === 1 ? 0 : r.pick([-1, 1]) * r.int(10, 50);
       if (mm > 100 || !rulerFits(mm, angle)) return again();
-      const unit = lv === 3 ? 'cm' : 'mm';
+      const unit = lv === 3 || (lv === 2 && r.chance(0.4)) ? 'cm' : 'mm';
       return rulerItem(r, mm, angle, unit, r.pick(THINGS));
     },
   },
@@ -263,7 +268,108 @@ const area: Tpl[] = [
   },
 ];
 
-export const genMsLength = makeGen('ms-length', length);
-export const genMsUnits = makeGen('ms-units', units);
-export const genMsArea = makeGen('ms-area', area);
+// ---------------- 推論（R）と 定規（ruler）を 足した型 ----------------
+const lengthR: Tpl[] = [
+  {
+    // つなぎめの 数は 本数より 1つ 少ない
+    name: 'tape-chain', w: 0.6, f: (_lv, r) => {
+      const a = r.int(12, 30), n = r.int(3, 5), o = r.int(2, 4), [p] = r.sample(NAMES, 1);
+      const tot = a * n - o * (n - 1);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは 長さ ${a}cm の テープを ${n}本、${o}cm ずつ 重ねて 1本に つなぎます。つないだ テープの 長さは ぜんぶで なんcm ですか。`,
+        ...nm(tot, { unit: 'cm' }, [[a * n - o * n, 'step-miss', `つなぎめは ${n}か所では ないよ。テープが ${n}本 なら つなぎめは 1つ 少ないよ。`], [a * n, 'step-miss', '重なった ぶんを ひくのを わすれずに。'], [a * n - o, 'step-miss', 'つなぎめは 1か所 だけでは ないよ。']]),
+        reason: why(`${n}本 つなぐ とき つなぎめは ${n - 1}か所。重なりは その数だけ あるから`, [`つなぎめは テープの 本数と 同じ ${n}か所 だから`, '重なった ぶんは 1回 ひけば よいから']),
+        explain: `${a} × ${n} ＝ ${a * n}。つなぎめは ${n - 1}か所 なので ${o} × ${n - 1} ＝ ${o * (n - 1)} を ひいて ${tot}cm。`,
+      };
+    },
+  },
+];
+
+const unitsR: Tpl[] = [
+  {
+    // 石を 入れると かさが ふえる：1こ分を もとめて ふやす
+    name: 'stone', w: 0.6, f: (_lv, r) => {
+      const a = r.pick([100, 150, 200, 250, 300]), d = r.pick([20, 30, 40, 50, 60]), k = r.int(2, 4), [p] = r.sample(NAMES, 1);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは メスシリンダーに 水を ${a}mL 入れました。同じ 大きさの 石を 1こ 入れると、水の 高さが ${a + d}mL に なりました。同じ 石を ぜんぶで ${k}こ 入れると、水の 高さは なんmL に なりますか。（石は すべて 水に しずみます）`,
+        ...nm(a + k * d, { unit: 'mL' }, [[(a + d) * k, 'step-miss', `もとの 水の ${a}mL は 1回だけ だよ。石で ふえた ぶんだけを ${k}こ分に しよう。`], [k * d, 'step-miss', 'もとの 水の かさも わすれずに たそう。'], [a + d + k, 'step-miss', '石 1こで ふえる かさは 1mL では ないよ。']]),
+        reason: why(`石 1こで ふえた かさ（${d}mL）を ${k}こ分に して、もとの 水に たすから`, [`水の 高さ ${a + d}mL を ${k}倍 すれば よいから`, '石が 多く なっても 水の 高さは かわらないから']),
+        explain: `石 1こで ${a + d} － ${a} ＝ ${d}mL ふえる。${k}こで ${d} × ${k} ＝ ${d * k}mL ふえるので ${a} ＋ ${d * k} ＝ ${a + k * d}mL。`,
+      };
+    },
+  },
+  {
+    // 単位を そろえて くらべる（数字の 大きさに だまされない）
+    name: 'which-heavy', w: 0.6, f: (_lv, r) => {
+      const v3 = r.int(41, 59) * 50, v2 = v3 - r.int(1, 6) * 50, v1 = v2 - r.int(1, 6) * 50;
+      if (v3 % 1000 === 0 || v1 < 1100) return again();
+      const names = r.sample(['りんごの はこ', 'おこめの ふくろ', 'ほんの たば', 'やさいの かご', 'ランドセル'], 3);
+      const heavy = `${Math.floor(v3 / 1000)}kg ${v3 % 1000}g`;
+      const txt = [`${v1}g`, `${v2}g`, heavy];
+      const order = r.shuffle([0, 1, 2]);
+      const list = order.map((i) => `${names[i]}は ${txt[i]}`).join('、');
+      return {
+        cog: 'R', context: true,
+        stem: `${list} です。いちばん 重い にもつは どれですか。`,
+        ...mc(r, names[2]!, [[names[0]!, 'mass-unit', '数字だけで くらべないで、g か kg か 単位を たしかめよう。'], [names[1]!, 'mass-unit', '数字だけで くらべないで、g か kg か 単位を たしかめよう。']], { max: 3 }),
+        reason: why('kg を g に なおして、単位を そろえてから くらべるから', ['数字が 大きい ものが 重いから', 'kg が ついて いる ものが いつも いちばん 軽いから']),
+        explain: `${heavy} ＝ ${v3}g。ほかは ${v1}g と ${v2}g。単位を g に そろえると いちばん 重いのは ${names[2]}。`,
+      };
+    },
+  },
+];
+
+export const genMsLength = makeGen('ms-length', [...length, ...lengthR]);
+export const genMsUnits = makeGen('ms-units', [...units, ...unitsR]);
+const areaR: Tpl[] = [
+  {
+    // まわりの 長さが 同じでも 面積は ちがう
+    name: 'same-perim', w: 0.5, f: (_lv, r) => {
+      const half = r.pick([8, 9, 10, 11, 12, 13]), wmax = Math.floor((half - 1) / 2), [p] = r.sample(NAMES, 1);
+      const ws = r.sample(Array.from({ length: wmax }, (_, i) => i + 1), 3);
+      if (ws.length < 3) return again();
+      const sorted = [...ws].sort((x, y) => x * (half - x) - y * (half - y));
+      const largest = r.chance(0.6), pick = largest ? sorted[2]! : sorted[0]!;
+      const txt = (w: number) => `たて ${w}cm、よこ ${half - w}cm`;
+      const diag = (w: number): [string, 'area-perim', string] => [txt(w), 'area-perim', 'まわりの 長さは 同じ でも、面積は ちがうよ。「たて × よこ」を 1つずつ 計算して くらべよう。'];
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは ひもを 使って、まわりの 長さが ${half * 2}cm の 長方形を いろいろ 作ります。つぎの 3つの 長方形の うち、面積が いちばん ${largest ? '大きい' : '小さい'} ものは どれですか。`,
+        ...mc(r, txt(pick), ws.filter((w) => w !== pick).map(diag), { max: 3 }),
+        reason: why(largest ? 'まわりの 長さが 同じ とき、たてと よこの 長さが 近い ほど 面積が 大きく なるから' : 'まわりの 長さが 同じ とき、たてと よこの 長さの ちがいが 大きい ほど 面積が 小さく なるから', ['まわりの 長さが 同じ なので 面積も 同じ だから', 'よこが 長い ほど 面積が 大きく なるから']),
+        explain: `面積は ${ws.map((w) => `${w} × ${half - w} ＝ ${w * (half - w)}`).join('、')}（cm²）。いちばん ${largest ? '大きい' : '小さい'} のは ${txt(pick)}。`,
+      };
+    },
+  },
+  {
+    // 1辺を k倍 にすると 面積は k×k 倍
+    name: 'double', w: 0.45, f: (_lv, r) => {
+      const a = r.int(2, 6), k = r.pick([2, 3]), [p] = r.sample(NAMES, 1);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは 1辺が ${a}cm の 正方形の 色紙を もっています。1辺が ${k}倍の 正方形の 色紙を 作ると、面積は もとの 色紙の 面積の 何倍に なりますか。`,
+        ...nm(k * k, { unit: '倍' }, [[k, 'area-perim', '1辺が ' + k + '倍 でも、面積は たても よこも ' + k + '倍に なるよ。'], [k * 2, 'area-perim', '面積は「たて × よこ」だよ。'], [k * k * k, 'vol-area', '面積は たてと よこの 2つの 長さで きまるよ。']]),
+        reason: why(`たても よこも ${k}倍に なるので、面積は ${k} × ${k} ＝ ${k * k}倍 に なるから`, [`1辺が ${k}倍 なので 面積も ${k}倍 だから`, 'まわりの 長さと 同じ ふえかたを するから']),
+        explain: `もとの 面積は ${a} × ${a} ＝ ${a * a}cm²。新しい 面積は ${a * k} × ${a * k} ＝ ${a * k * a * k}cm²。${a * k * a * k} ÷ ${a * a} ＝ ${k * k}倍。`,
+      };
+    },
+  },
+  {
+    // 定規で はかってから 計算する
+    name: 'ruler-side', w: 1.1, f: (lv, r) => {
+      const mm = r.int(3, 9) * 10 + r.pick([0, 5]), angle = lv === 1 ? 0 : r.pick([-1, 1]) * r.int(10, 40);
+      if (!rulerFits(mm, angle)) return again();
+      const b = r.int(2, 6), [p] = r.sample(NAMES, 1), cm = mm / 10;
+      return rulerItem(r, mm, angle, 'cm', '花だんの よこの 辺', true, {
+        cog: 'A',
+        stem: `${p}さんは 長方形の 花だんの 図を かきました。たては ${b}cm です。図の 線は よこの 辺です。画面の 定規を 回して よこの 長さを はかろう（答えは cm・小数で）。はかった あとで、まわりの 長さや 面積が もとめられます。`,
+        explain: `よこの 辺は ${mm}mm ＝ ${cm}cm。このあと、まわりの 長さは（${b} ＋ ${cm}）× 2 ＝ ${(b + cm) * 2}cm、面積は ${b} × ${cm} ＝ ${Math.round(b * cm * 100) / 100}cm² と もとめられます。`,
+      });
+    },
+  },
+];
+
+export const genMsArea = makeGen('ms-area', [...area, ...areaR]);
 void r2;

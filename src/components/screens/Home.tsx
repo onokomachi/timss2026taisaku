@@ -9,11 +9,11 @@ import { GoalRing } from '../ui/GoalRing';
 import { MATH_MODULES, SCI_MODULES, SKILLS, SKILL_BY_ID } from '../../content/skills';
 import { useProgressStore } from '../../store/progressStore';
 import { useProfileStore, WHEN_LABEL } from '../../store/profileStore';
-import { dueSkills } from '../../lib/picker';
+import { dueSkills, allSkillIds } from '../../lib/picker';
+import { useContentReady } from '../../lib/contentLoader';
 import { useDue } from '../../lib/useDue';
 import { useStudent } from '../../lib/useStudent';
 import { PORTAL } from '../../lib/portal';
-import { SCI_ITEMS } from '../../content/sci';
 
 export interface HomeProps {
   onToday: () => void;
@@ -44,7 +44,8 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
 
   const due = useMemo(() => dueSkills({ mastery, review, serverDue }), [mastery, review, serverDue]);
   const week = useMemo(weekDays, []);
-  const availableSkills = SKILLS.filter((s) => s.subject === 'math' || SCI_ITEMS.some((i) => i.skillId === s.id));
+  const contentReady = useContentReady();
+  const availableSkills = useMemo(() => { const ok = new Set(allSkillIds()); return SKILLS.filter((s) => ok.has(s.id)); }, [contentReady]);
   const done = (id: string) => isMastered(mastery[id] as never);
 
   const region = (key: string, name: string, subj: 'math' | 'sci') => {

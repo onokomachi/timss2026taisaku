@@ -1,5 +1,5 @@
 /** 整数（wn）：位取り・たし算ひき算・かけ算わり算・数の性質・組み合わせ */
-import { makeGen, mc, mm, nm, od, st, slotsEq, slotsBest, fmt, NAMES, again, sum, type Tpl } from './gen';
+import { makeGen, mc, mm, nm, od, st, slotsEq, slotsBest, fmt, NAMES, again, sum, why, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
 
 const digs = (n: number) => String(n).split('').map(Number);
@@ -563,8 +563,114 @@ const combine: Tpl[] = [
   },
 ];
 
-export const genWnPlace = makeGen('wn-place', place);
-export const genWnAddsub = makeGen('wn-addsub', addsub);
-export const genWnMuldiv = makeGen('wn-muldiv', muldiv);
-export const genWnProps = makeGen('wn-props', props);
+// ---------------- 推論（R）の型：TIMSS 2027 の「推論」を 約20% に するための 足し ----------------
+const placeR: Tpl[] = [
+  {
+    // 位を 上から くらべて、□に 入る 数字の 範囲を 考える（答え→理由）
+    name: 'blank-max', w: 0.5, f: (_lv, r) => {
+      const top = r.int(1, 8), t = r.int(2, 7), L = r.int(10, 99) * 10, M = r.int(10, 99) * 10;
+      if (L === M) return again();
+      const maxD = L < M ? t : t - 1;
+      const N = top * 10000 + t * 1000 + M;
+      return {
+        cog: 'R', context: true,
+        stem: `図書館の 本の 数を 調べました。数字の 1つが かくれて、「${top}□,${L}さつ」と なっています。この 数は ${fmt(N)}さつ より 少ない ことが わかって います。□に 入る 数字の うち、いちばん 大きい 数字は いくつですか。`,
+        ...nm(maxD, {}, [[t, 'compare-order', '千の位が 同じ ときは、つぎの 百の位から 下も くらべて たしかめよう。'], [t - 1, 'compare-order', '千の位が 同じでも、下の位が 小さければ もう 1つ 大きい 数字を 入れられるよ。'], [9, 'compare-len', '大きい 位から じゅんに くらべよう。万の位が 同じ なので 千の位が 大切だよ。']]),
+        reason: why('大きい 位から じゅんに くらべる。万の位は 同じなので 千の位を くらべ、千の位が 同じ ときは 百の位を くらべるから', ['一の位から じゅんに くらべるから', '数字の 多い ほうが 大きいから']),
+        explain: `大きい 位から くらべます。万の位は 同じ。千の位が ${t}のとき、百の位以下を くらべると ${L < M ? `${L} は ${M} より 小さい ので OK` : `${L} は ${M} より 大きい ので だめ`}。だから 入る いちばん 大きい 数字は ${maxD}。`,
+      };
+    },
+  },
+];
+
+const addsubR: Tpl[] = [
+  {
+    // 虫くい算：筆算の くり上がりを 考えて □を うめる
+    name: 'mushi', w: 0.2, f: (_lv, r) => {
+      const h1 = r.int(1, 4), h2 = r.int(1, 4), x = r.int(0, 4), u1 = r.int(2, 9), u2 = r.int(Math.max(1, 10 - u1), 9);
+      if (u1 + u2 < 10) return again();
+      const total = (h1 + h2) * 100 + (2 * x + 1) * 10 + (u1 + u2 - 10);
+      return {
+        cog: 'R', context: true,
+        stem: `ノートの たし算の 筆算が 虫に くわれて、数字が 読めなく なりました。${h1}□${u1} ＋ ${h2}□${u2} ＝ ${total}。2つの □には 同じ 数字が 入ります。□に 入る 数字は いくつですか。`,
+        ...nm(x, {}, [[2 * x + 1, 'carry-forget', '十の位の □ ＋ □ ＋ 1 が 答えの 十の位だよ。答えの 数字そのものでは ないよ。'], [x + 1, 'carry-forget', '一の位から くり上がった 1 を たす ことを わすれずに。'], [Math.max(0, x - 1), 'carry-forget', 'くり上がった 1 を ひいて しまって いないかな。']]),
+        reason: why('一の位で くり上がりが あるので、十の位は □ ＋ □ ＋ 1 が 答えの 十の位に なるから', ['十の位は □ ＋ □ が そのまま 答えの 十の位に なるから', '百の位から 先に たせば □が 分かるから']),
+        explain: `一の位は ${u1} ＋ ${u2} ＝ ${u1 + u2} で 1 くり上がる。十の位は □ ＋ □ ＋ 1 ＝ ${2 * x + 1} なので □ ＝ ${x}。`,
+      };
+    },
+  },
+];
+
+const muldivR: Tpl[] = [
+  {
+    // あまりは わる数（ふくろの こ数）より 小さい
+    name: 'rem-rule', w: 0.5, f: (_lv, r) => {
+      const k = r.int(4, 9), [p] = r.sample(NAMES, 1);
+      const bad = r.pick([k, k + 1, k + 2]);
+      const ok = r.sample(Array.from({ length: k - 1 }, (_, i) => i + 1), 3);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは あめを ${k}こ入りの ふくろに つめて います。つめ終わると、あめが すこし のこりました。のこった あめの 数として「ありえない」ものは どれですか。`,
+        ...mc(r, `${bad}こ`, ok.map((v) => [`${v}こ`, 'remainder-ignore', `${k}こ入りなら、のこりが ${v}こ という ことは あるよ。のこりが ${k}こ 以上だと どうなるか 考えよう。`] as [string, 'remainder-ignore', string]), { order: 'num' }),
+        reason: why(`のこりが ${k}こ 以上だと、もう 1ふくろ つくれるから。あまりは ふくろの こ数より 小さく なる`, ['のこりは いつも 1こ だから', '大きい 数は ありえないから']),
+        explain: `${k}こ入りの ふくろに つめて あまるのは、0〜${k - 1}こ。${bad}こ 以上 のこったら、もう 1ふくろ つくれます。これは わり算の「あまりは わる数より 小さい」と 同じ きまりです。`,
+      };
+    },
+  },
+  {
+    // 1つ分の 数が ふえる・へる・10倍に なる と 答えは どうなるか
+    name: 'mul-next', w: 0.5, f: (_lv, r) => {
+      const a = r.int(12, 48), b = r.int(12, 35), kind = r.int(0, 2), P = a * b, [p] = r.sample(NAMES, 1);
+      if (kind === 0) return {
+        cog: 'R', context: true,
+        stem: `${p}さんは 1こ ${a}円の おかしを ${b}こ 買うと ${fmt(P)}円 でした。もう 1こ 買って ${b + 1}こに すると、代金は ぜんぶで なん円ですか。（筆算は しないで 考えよう）`,
+        ...nm(P + a, {}, [[P + 1, 'step-miss', 'ふえた ぶんは 1ではなくて、おかし 1こ分の ねだんだよ。'], [P + b, 'step-miss', '1こ ふえると、1こ分の ねだんが ふえるよ。']]),
+        reason: why(`かける数が 1ふえると、答えは ${a}（かけられる数）だけ ふえるから`, ['かける数が 1ふえると、答えも 1だけ ふえるから', `${b + 1}を もう一度 かけ算 しないと 分からないから`]),
+        explain: `${a} × ${b + 1} ＝ ${a} × ${b} ＋ ${a} ＝ ${fmt(P)} ＋ ${a} ＝ ${fmt(P + a)}。`,
+      };
+      if (kind === 1) return {
+        cog: 'R', context: true,
+        stem: `${p}さんは 1こ ${a}円の おかしを ${b}こ 買うと ${fmt(P)}円 でした。1こ かえして ${b - 1}こに すると、代金は ぜんぶで なん円ですか。（筆算は しないで 考えよう）`,
+        ...nm(P - a, {}, [[P - 1, 'step-miss', 'へった ぶんは 1ではなくて、おかし 1こ分の ねだんだよ。'], [P - b, 'step-miss', '1こ へると、1こ分の ねだんが へるよ。']]),
+        reason: why(`かける数が 1へると、答えは ${a}（かけられる数）だけ へるから`, ['かける数が 1へると、答えも 1だけ へるから', `${b - 1}を もう一度 かけ算 しないと 分からないから`]),
+        explain: `${a} × ${b - 1} ＝ ${a} × ${b} － ${a} ＝ ${fmt(P)} － ${a} ＝ ${fmt(P - a)}。`,
+      };
+      return {
+        cog: 'R', context: true,
+        stem: `1まい ${a}円の カードを ${b}まい 買うと ${fmt(P)}円 です。1まい ${a * 10}円の カードを ${b}まい 買うと、代金は なん円ですか。（筆算は しないで 考えよう）`,
+        ...nm(P * 10, {}, [[P + 10, 'step-miss', '1まいの ねだんが 10倍に なると、代金も 10倍に なるよ。'], [P + (a * 10 - a), 'step-miss', '1まいの ねだんが 10倍 なので、代金も 10倍だよ。']]),
+        reason: why('1まいの ねだんが 10倍に なれば、買う まい数が 同じ なので 代金も 10倍に なるから', ['買う まい数が 同じ なので 代金も 同じ だから', '1まいの ねだんが ふえた 10円 だけ 代金も ふえるから']),
+        explain: `${a} が ${a * 10} と 10倍に なるので、答えも 10倍。${fmt(P)} × 10 ＝ ${fmt(P * 10)}円。`,
+      };
+    },
+  },
+];
+
+const propsR: Tpl[] = [
+  {
+    // なぞの数：条件を 組み合わせて、位の 大きい ほうから 決める
+    name: 'nazo', w: 0.5, f: (_lv, r) => {
+      const S = r.int(8, 13), par = r.int(0, 1), largest = r.chance(0.5);
+      const all: number[] = [], okAll: number[] = [];
+      for (let t = 1; t <= 9; t++) for (let u = 0; u <= 9; u++) if (t + u === S) { all.push(t * 10 + u); if ((t * 10 + u) % 2 === par) okAll.push(t * 10 + u); }
+      if (okAll.length < 2) return again();
+      const ans = largest ? Math.max(...okAll) : Math.min(...okAll);
+      const noPar = largest ? Math.max(...all) : Math.min(...all);
+      const other = largest ? Math.min(...okAll) : Math.max(...okAll);
+      const word = largest ? '大きい' : '小さい', ev = par === 0 ? '偶数' : '奇数';
+      return {
+        cog: 'R', context: true,
+        stem: `なぞなぞです。2けたの 数が あります。十の位と 一の位を たすと ${S}です。この 数は ${ev}です。この 条件に あう 数の うち、いちばん ${word} 数は いくつですか。`,
+        ...nm(ans, {}, [[noPar, 'cond-miss', `${ev}かどうかも たしかめよう。条件は 2つ あるよ。`], [other, 'compare-order', `${word} 数を さがすには、十の位から 決めて いこう。`]]),
+        reason: why(`十の位が ${largest ? '大きい' : '小さい'}ほど 数が ${word}ので、十の位を ${largest ? 'できるだけ 大きく' : 'できるだけ 小さく'} して、${ev}かどうかを たしかめるから`, ['一の位が 大きい ほど 数が 大きいから', `${ev}かどうかは 気にしなくて よいから`]),
+        explain: `十の位と 一の位の 和が ${S}の 2けたの 数は ${all.join('、')}。このうち ${ev}は ${okAll.join('、')}。いちばん ${word} 数は ${ans}。`,
+      };
+    },
+  },
+];
+
+export const genWnPlace = makeGen('wn-place', [...place, ...placeR]);
+export const genWnAddsub = makeGen('wn-addsub', [...addsub, ...addsubR]);
+export const genWnMuldiv = makeGen('wn-muldiv', [...muldiv, ...muldivR]);
+export const genWnProps = makeGen('wn-props', [...props, ...propsR]);
 export const genWnCombine = makeGen('wn-combine', combine);

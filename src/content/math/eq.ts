@@ -1,5 +1,5 @@
 /** 式と関係（eq）：□にあてはまる数・場面を式に・きまり */
-import { makeGen, mc, mm, nm, od, slotsEq, slotsFixed, fmt, NAMES, again, type Tpl } from './gen';
+import { makeGen, mc, mm, nm, od, slotsEq, slotsFixed, fmt, NAMES, again, why, type Tpl } from './gen';
 import type { Rng } from '../../lib/rng';
 
 const THINGS = [['カード', 'まい'], ['シール', 'まい'], ['おはじき', 'こ'], ['どんぐり', 'こ'], ['ビー玉', 'こ']] as const;
@@ -201,7 +201,63 @@ const pattern: Tpl[] = [
   },
 ];
 
-export const genEqMissing = makeGen('eq-missing', missing);
-export const genEqModel = makeGen('eq-model', model);
-export const genEqPattern = makeGen('eq-pattern', pattern);
+// ---------------- 推論（R）の型：TIMSS 2027 の「推論」を 約20% に するための 足し ----------------
+const missingR: Tpl[] = [
+  {
+    // 和と差：「あわせて」と「ちがい」から 2つの 数を 考える
+    name: 'sumdiff', w: 0.2, f: (_lv, r) => {
+      const small = r.int(4, 30), d = r.int(2, 20), big = small + d, S = big + small;
+      const [p, q] = r.sample(NAMES, 2), t = r.pick(['カード', 'シール']);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんと ${q}さんは ${t}を あわせて ${S}まい もっています。${p}さんは ${q}さんより ${d}まい 多く もっています。${p}さんの ${t}は なんまいですか。`,
+        ...nm(big, { unit: 'まい' }, [[small, 'step-miss', `それは ${q}さんの まい数だよ。聞かれて いるのは 多い ほうだよ。`], [S / 2, 'step-miss', `半分ずつでは ないよ。${p}さんの ほうが ${d}まい 多いよ。`], [S - d, 'step-miss', `${S} － ${d} は、2人が 同じ 数だった ときの 2人ぶんだよ。`]]),
+        reason: why('あわせた 数から 多い ぶんを ひくと 同じ 数が 2つに なるので、2で わって 少ない ほうを 出し、多い ぶんを たすから', ['あわせた 数を 2で われば 多い ほうが 分かるから', 'あわせた 数から 多い ぶんを ひけば 多い ほうが 分かるから']),
+        explain: `${S} － ${d} ＝ ${S - d}。これは ${q}さんの 2人ぶん。${S - d} ÷ 2 ＝ ${small}（${q}さん）。${p}さんは ${small} ＋ ${d} ＝ ${big}まい。`,
+      };
+    },
+  },
+];
+
+const modelR: Tpl[] = [
+  {
+    // 2つの 式の どちらが 場面に 合うか（答え→理由：かけ算を 先に）
+    name: 'which-two', w: 0.3, f: (_lv, r) => {
+      const a = r.pick([80, 100, 120, 150, 180]), b = r.pick([30, 40, 50, 60, 70]), c = r.int(2, 5), [p] = r.sample(NAMES, 1);
+      return {
+        cog: 'R', context: true,
+        stem: `${p}さんは ${a}円の ノートを 1さつと、1本 ${b}円の えんぴつを ${c}本 買います。ぜんぶで なん円か もとめる 式は どれですか。`,
+        ...mc(r, `${a} ＋ ${b} × ${c}`, [[`（${a} ＋ ${b}）× ${c}`, 'op-order', `ノートは 1さつ だけ だよ。${c}倍に するのは えんぴつの 代金だけ。`], [`${a} × ${c} ＋ ${b}`, 'op-confuse', `ノートは 1さつ、えんぴつは ${c}本 だよ。`], [`${a} × ${b} × ${c}`, 'op-confuse', '代金を たす 場面だよ。かけ算だけでは ないよ。']]),
+        reason: why(`えんぴつ ${c}本の 代金は ${b} × ${c}。それに ノートの ${a}円を たす 式だから`, [`ノートも えんぴつも ${c}こ 買う ことに なるから`, '左から じゅんに 計算する きまりだから']),
+        explain: `えんぴつ ${c}本で ${b} × ${c} ＝ ${b * c}円。ノートの ${a}円を たして ${a + b * c}円。式は「${a} ＋ ${b} × ${c}」。かけ算を 先に 計算します。`,
+      };
+    },
+  },
+];
+
+const patternR: Tpl[] = [
+  {
+    // きまりの 説明を えらぶ（「前の数の 2倍より 1多い」）→ どのとなりあいでも 成り立つか
+    name: 'rule-explain', w: 0.2, f: (_lv, r) => {
+      const m = r.pick([2, 3]), c = r.pick([1, 2]), t0 = r.int(1, 3);
+      const terms = [t0]; for (let i = 1; i < 4; i++) terms.push(m * terms[i - 1]! + c);
+      const text = (mm_: number, cc: number) => (mm_ === 1 ? `前の 数に ${cc}を たす` : cc === 0 ? `前の 数の ${mm_}倍` : `前の 数の ${mm_}倍より ${cc} 多い`);
+      const fits = (mm_: number, cc: number) => terms.every((v, i) => i === 0 || v === mm_ * terms[i - 1]! + cc);
+      const cand: [number, number][] = [[m, 0], [m === 2 ? 3 : 2, c], [m, c + 1], [1, terms[1]! - terms[0]!], [m === 2 ? 3 : 2, 0]];
+      const wrongs = cand.filter(([a, b]) => !fits(a, b) && !(a === m && b === c)).map(([a, b]) => [text(a, b), a === 1 ? 'pattern-mult' : 'pattern-step', a === 1 ? 'となりあう 数の ちがいが 同じ ではないよ。たし算の きまりか かけ算が まざった きまりか 見分けよう。' : '1つ目と 2つ目だけでなく、どの となりあう 2つでも 成り立つか たしかめよう。'] as [string, 'pattern-step' | 'pattern-mult', string]);
+      if (wrongs.length < 3) return again();
+      return {
+        cog: 'R', context: true,
+        stem: `たんけん家が 石かべに ほられた 数の ならびを 見つけました。${terms.join('、')}、… と つづいています。きまりを 正しく 言いあらわした ものは どれですか。`,
+        ...mc(r, text(m, c), wrongs.slice(0, 3)),
+        reason: why('となりあう どの 2つの 数でも、前の 数に そのきまりを あてはめると 後ろの 数に なるから', ['となりあう 数の ちがいが いつも 同じ だから', 'はじめの 2つの 数だけ あっていれば よいから']),
+        explain: `${terms.slice(0, 3).map((v, i) => `${v} → ${terms[i + 1]}`).join('、')}。どれも「${text(m, c)}」で つくれます。きまりは どの となりあう 2つでも たしかめます。`,
+      };
+    },
+  },
+];
+
+export const genEqMissing = makeGen('eq-missing', [...missing, ...missingR]);
+export const genEqModel = makeGen('eq-model', [...model, ...modelR]);
+export const genEqPattern = makeGen('eq-pattern', [...pattern, ...patternR]);
 void fmt;
