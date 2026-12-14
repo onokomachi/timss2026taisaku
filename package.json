@@ -1,30 +1,40 @@
 {
   "name": "timss2026taisaku",
-  "version": "0.1.0",
   "private": true,
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "verify": "tsx scripts/verify-items.ts",
+    "check": "npm run platform && npm run lint && npm run verify && npm run build",
+    "platform": "learning-app-kit-platform check",
+    "prebuild": "npm run platform"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
-    "canvas-confetti": "^1.9.3",
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.5.4",
-    "lucide-react": "^0.445.0",
-    "next": "^15.1.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zustand": "^5.0.0"
+    "@tailwindcss/vite": "^4.1.14",
+    "@vitejs/plugin-react": "^5.0.4",
+    "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/eb96fcc7588ba4c9c3c985c76bbb23b075f6d0b6.tar.gz",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^6.2.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/canvas-confetti": "^1.6.4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5"
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2"
+  },
+  "learningApp": {
+    "family": "math"
   }
 }
