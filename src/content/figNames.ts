@@ -12,6 +12,5 @@ export const FIG_NAMES = [
   'scale', // 目もり（メスシリンダー・はかり）
   'rulerRead', // 定規で測った線分（ものさしの絵）
   'fracbar', // 分数のぼう
-  'truck', // 予備
 ] as const;
 export type FigName = (typeof FIG_NAMES)[number];
