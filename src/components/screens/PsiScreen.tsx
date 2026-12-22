@@ -8,7 +8,7 @@ import { praiseClear } from '../../lib/praise';
 import { playClear, playCorrect } from '../../lib/sound';
 import { useProgressStore } from '../../store/progressStore';
 import { QuestionRound } from '../round/QuestionRound';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 import { RichText } from '../figures/RichText';
 import { FigureView } from '../figures/FigureView';
 
@@ -92,7 +92,6 @@ export const PsiScreen: React.FC<{ kind: 'ensoku' | 'mebae'; onExit: () => void 
         {!started && (
           <div className="max-w-2xl mx-auto p-6 space-y-5">
             <div className="nm-panel p-5 sm:p-7 space-y-4">
-              <Art name="hero" eager className="w-full aspect-[14/9] max-h-[220px]" />
               <div className={`nm-tag font-black text-sm ${accent === 'sci' ? 'text-sci' : 'text-math'}`}><Compass size={18} /> とくべつな へや</div>
               <h2 className="text-3xl font-black text-content">{task.title}</h2>
               <p className="text-lg font-bold text-content leading-relaxed"><RichText text={task.intro} /></p>
@@ -111,7 +110,7 @@ export const PsiScreen: React.FC<{ kind: 'ensoku' | 'mebae'; onExit: () => void 
         {done && (
           <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
             <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
-            <Art name="hero" eager className="w-full aspect-[14/9] max-h-[200px]" />
+            <RoomIcon icon={Compass} size="lg" accent={accent} />
             <h2 className="text-3xl font-black text-content">「{task.title}」 おわり！</h2>
             <p className="text-xl font-bold text-content">{praiseClear(res.every((x) => x.c))}</p>
             <p className="text-lg font-bold text-muted">さいごまで じっくり 考えたね。</p>

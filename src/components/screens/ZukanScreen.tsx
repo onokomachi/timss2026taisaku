@@ -6,7 +6,7 @@ import { SKILLS, SCI_MODULES } from '../../content/skills';
 import { content } from '../../lib/contentLoader';
 import { useProfileStore } from '../../store/profileStore';
 import { KnowCardView } from './KnowCardView';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 
 export const ZukanScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   const zukan = useProfileStore((s) => s.zukan);
@@ -28,7 +28,7 @@ export const ZukanScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
           <p className="nm-tag !px-5 !py-2 text-xl font-black text-sci"><BookMarked /> あつめた カード：{got} まい</p>
           {Object.entries(SCI_MODULES).map(([key, name]) => (
             <section key={key} className="space-y-3">
-              <h2 className="flex items-center gap-3 text-lg font-black text-content"><Art name={key} className="w-[112px] h-[84px] shrink-0" />{name}</h2>
+              <h2 className="flex items-center gap-3 text-lg font-black text-content"><RoomIcon name={key} size="sm" />{name}</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {SKILLS.filter((s) => s.module === key).map((s) => {
                   const has = !!zukan[s.id], c = SCI_CARDS.find((x) => x.skillId === s.id);

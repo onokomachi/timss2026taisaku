@@ -18,10 +18,10 @@
   送り方は手本の算数アプリと同じ（`services/progressRepository.ts` の `createSyncedStorage`）。**答えの値・問題の数字は送らない。**
 - **まちがいの型の名前は `src/lib/missTypes.ts` の `MISS`（PRISM が数える）。** diagnose の `miss` はここに集める。キーは英字ハイフン、表に出す名前は日本語（`missLabel`）。足すだけ（名前を変えない）。
 - 子どもの画面に正答率（％）・順位・他の子との比較・「できていない数」を出さない。個人ランキングは作らない。ほめ言葉は family の `lib/praise.ts`（努力・工夫をほめる）。
-- **見た目は「ひらめき びじゅつかん」（白い ニューモーフィズム）。正本は `docs/UI-DESIGN.md`。** ふくらみ（`nm-raised`）＝押せる・矢印か色の字を必ずつける／ぬった青・緑（`nm-primary`）＝いちばんのボタン・1画面1つ／くぼみ（`nm-inset`）＝入れ物・みぞ・まだ。選んだ状態は色＋チェック（くぼみだけにしない）。算数は青（`brand`）、理科は緑（`sci`）。`prefers-reduced-motion` を守る。iPad 横・縦で崩さない。
+- **見た目は「ひらめき びじゅつかん」（白と青の ニューモーフィズム＋すりガラス）。正本は `docs/UI-DESIGN.md`。** ふくらみ（`nm-raised`）＝押せる・矢印か色の字を必ずつける／ぬった青（`nm-primary`）＝いちばんのボタン・1画面1つ／くぼみ（`nm-inset`）＝入れ物・みぞ・まだ。選んだ状態は色＋チェック（くぼみだけにしない）。算数は青（`brand`）、理科は空色よりの青（`sci`）。すりガラス（`glass`）は青い光・中身の上だけ。`prefers-reduced-motion` を守る。iPad 横・縦で崩さない。
   **問題文・図・解答欄は見た目を変えない**：`QuestionBody` の `.q-sheet` の中だけ前の色のトークンに戻している。共通ファイル（AppShell・GoalRing）の見た目は `src/index.css` のセレクタで合わせる。
   画面の言葉は「へや」「わざ」「コレクション」「とくべつな へや」（コードの名前 explore・zukan・psi と記録の名前は前のまま）。分野の問いかけは `src/content/roomHooks.ts`（答えは書かない）。
-  作品の絵は `public/art/*.webp`（かざりだけ。進み具合とつなげない）。作り直しは `node scripts/art/render.cjs <記号>`（形は `scenes.cjs`）。
+  置物・作品の絵は使わない（先生の決定）。分野の目印は `src/components/ui/RoomIcon.tsx`（青いガラスのタイル＋線のアイコン）。
 - localStorage のキーは `timss4_` ではじめる（`timss4_progress_v1`・`timss4_settings_v1`・`timss4_profile_v1`）。環境変数は `src/lib/portal.ts` だけが読む（共通ファイル `src/main.tsx` は kit の版）。
 - **`npm run verify`（`scripts/verify-items.ts`）**：算数20スキル×各level×3000回（`VERIFY_N` で回数を変えられる）で、答え方ごとの正しさ・診断・各スキル20通り以上・場面つき80%以上・cog の割合・DESIGN 7章の例1〜3が出ること、
   算数のカード・見本、理科31スキルの カード・見本・問題6つ以上・id重複なし、PSI を種300個ぶん作って検査。

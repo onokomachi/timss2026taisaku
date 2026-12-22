@@ -17,7 +17,7 @@ import { recordItem } from '../../lib/record';
 import { QuestionRound } from '../round/QuestionRound';
 import { KnowCardView } from './KnowCardView';
 import { ExampleView } from './ExampleView';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 import { RichText } from '../figures/RichText';
 import { ROOM_HOOKS } from '../../content/roomHooks';
 
@@ -61,7 +61,7 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
         {phase === 'done' && (
           <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
             <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
-              <Art name={skill.module} eager className="w-full h-[180px]" />
+              <RoomIcon name={skill.module} size="lg" />
               <h2 className="text-2xl sm:text-3xl font-black text-content leading-snug">「{skill.label}」の へや、<span className="inline-block">見おわったよ！</span></h2>
               <p className="text-xl font-bold text-content">{praiseClear(true)}</p>
               <button onClick={onExit} className="nm-primary min-h-[64px] px-10 text-xl font-black" data-accent={accent}>わざの 一覧へ</button>
@@ -88,8 +88,8 @@ export const ExploreScreen: React.FC<{ module?: string; onExit: () => void }> = 
         <div className="max-w-5xl mx-auto space-y-10 pb-16">
           {shown.map(([key, name, subj]) => (
             <section key={key} className="space-y-4">
-              <div className={`flex items-center gap-3 sm:gap-5 ${module ? 'nm-panel p-3 sm:p-4' : ''}`}>
-                <Art name={key} eager={!!module} className={module ? 'w-[120px] h-[100px] sm:w-[240px] sm:h-[180px] shrink-0' : 'w-[104px] h-[78px] shrink-0'} />
+              <div className={`flex items-center gap-3 sm:gap-5 ${module ? 'nm-panel p-5 sm:p-6' : ''}`}>
+                <RoomIcon name={key} size={module ? 'lg' : 'md'} />
                 <div className="min-w-0">
                   <h2 className={`text-xl sm:text-2xl font-black ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{subj === 'sci' ? '理科' : '算数'}：{name}</h2>
                   <p className="text-sm sm:text-base font-bold text-muted leading-snug"><RichText text={ROOM_HOOKS[key] ?? ''} /></p>

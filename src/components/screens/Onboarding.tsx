@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Sunrise, Trees, Home, Check } from 'lucide-react';
 import { useProfileStore, WHEN_LABEL, type WhenPlay } from '../../store/profileStore';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 
 const ICON: Record<WhenPlay, React.ReactNode> = { morning: <Sunrise size={36} />, break: <Trees size={36} />, home: <Home size={36} /> };
 
@@ -13,8 +13,8 @@ export const Onboarding: React.FC = () => {
   return (
     <div className="h-screen overflow-y-auto bg-bg">
       <div className="max-w-xl mx-auto p-4 sm:p-5 space-y-4">
-        <div className="text-center space-y-1">
-          <Art name="hero" eager className="w-full h-[130px] sm:h-[150px]" />
+        <div className="text-center space-y-2 pt-4 sm:pt-8">
+          <RoomIcon size="lg" />
           <h1 className="text-2xl sm:text-3xl font-black text-content leading-snug">ひらめき びじゅつかん<span className="block sm:inline"> へ ようこそ</span></h1>
           <p className="text-base sm:text-lg font-bold text-muted">算数と 理科の へやを めぐろう。</p>
         </div>

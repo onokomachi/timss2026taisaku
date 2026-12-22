@@ -6,7 +6,7 @@ import { ForgettingChip, ClassGoalMeter, useClassWeekGoal } from 'learning-app-k
 import { isMastered } from 'learning-app-kit/review';
 import { Settings } from '../Settings';
 import { GoalRing } from '../ui/GoalRing';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 import { RichText } from '../figures/RichText';
 import { ROOM_HOOKS } from '../../content/roomHooks';
 import { MATH_MODULES, SCI_MODULES, SKILLS, SKILL_BY_ID } from '../../content/skills';
@@ -55,18 +55,16 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
     const list = availableSkills.filter((s) => s.module === key);
     const n = list.filter((s) => done(s.id)).length;
     return (
-      <button key={key} onClick={() => onExplore(key)} className="nm-raised text-left whitespace-normal p-3 sm:p-4 flex flex-row sm:flex-col gap-3">
-        <Art name={key} className="w-[104px] h-[96px] shrink-0 self-center sm:self-stretch sm:w-full sm:h-[150px]" />
-        <span className="flex-1 min-w-0 flex flex-col gap-1.5">
-          <span className="flex items-center justify-between gap-2">
-            <span className={`font-black text-xl leading-tight ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{name}</span>
-            <span className="nm-raised nm-sm !rounded-full w-8 h-8 shrink-0 inline-flex items-center justify-center text-content" aria-hidden><ChevronRight size={18} strokeWidth={3} /></span>
-          </span>
-          <span className="block text-sm font-bold text-content leading-snug sm:min-h-[2.75em]"><RichText text={ROOM_HOOKS[key] ?? ''} /></span>
-          <span className="mt-auto block text-xs font-bold text-muted leading-snug">できるように なった わざ <span className="whitespace-nowrap"><span className="font-black text-content text-sm">{n}</span> / {list.length}</span></span>
-          <span className="nm-inset nm-sm !rounded-full flex gap-[3px] p-[3px]" aria-hidden>
-            {list.map((s) => <span key={s.id} className={`h-2.5 flex-1 rounded-full ${done(s.id) ? (subj === 'sci' ? 'bg-sci' : 'bg-brand') : 'bg-surface-3'}`} />)}
-          </span>
+      <button key={key} onClick={() => onExplore(key)} className="nm-raised text-left whitespace-normal p-4 sm:p-5 flex flex-col gap-3">
+        <span className="flex items-center gap-3">
+          <RoomIcon name={key} />
+          <span className={`flex-1 min-w-0 font-black text-lg lg:text-xl leading-tight ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{name.replace('ものの', 'ものの\u200b')}</span>
+          <ChevronRight size={22} strokeWidth={3} className={`shrink-0 ${subj === 'sci' ? 'text-sci' : 'text-math'}`} aria-hidden />
+        </span>
+        <span className="block text-sm font-bold text-content leading-snug"><RichText text={ROOM_HOOKS[key] ?? ''} /></span>
+        <span className="mt-auto block text-xs font-bold text-muted leading-snug">できるように なった わざ <span className="whitespace-nowrap"><span className="font-black text-content text-sm">{n}</span> / {list.length}</span></span>
+        <span className="nm-inset nm-sm !rounded-full flex gap-[3px] p-[3px]" aria-hidden>
+          {list.map((s) => <span key={s.id} data-accent={subj} className={`h-2.5 flex-1 rounded-full ${done(s.id) ? 'bar-on' : 'bg-surface-3'}`} />)}
         </span>
       </button>
     );
@@ -100,23 +98,26 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
 
       <main className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-28 space-y-7">
         {/* きょうの5問（げんかんの 大きな 板） */}
-        <section className="nm-panel grid gap-3 lg:gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] items-center px-5 py-5 sm:px-7 sm:py-5">
-          <Art name="hero" eager className="md:order-2 w-full aspect-[14/9] max-h-[180px] sm:max-h-[260px] lg:max-h-[360px]" />
-          <div className="min-w-0 space-y-3">
-            <div>
+        <section className="nm-panel relative grid gap-5 lg:gap-8 md:grid-cols-2 items-center p-5 sm:p-8 lg:p-10">
+          <div className="aurora" aria-hidden />
+          <div className="relative min-w-0 space-y-5">
+            <div className="space-y-1">
               <p className="text-sm sm:text-base font-bold text-muted">{when.length ? `${when.map((w) => WHEN_LABEL[w]).join('・')} に やる` : 'いつ やるかは せっていで きめられるよ'}</p>
-              <h2 className="text-4xl sm:text-5xl font-black text-content leading-tight">きょうの 5問</h2>
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-content leading-tight">きょうの 5問</h2>
+              <p className="text-base font-bold text-muted">算数と 理科を まぜて 5問だけ</p>
             </div>
-            <button onClick={onToday} className="nm-primary w-full sm:w-auto min-h-[68px] px-14 text-2xl font-black inline-flex items-center justify-center gap-3"><Play size={26} fill="currentColor" /> はじめる</button>
+            <button onClick={onToday} className="nm-primary w-full sm:w-auto min-h-[72px] px-14 text-2xl font-black inline-flex items-center justify-center gap-3"><Play size={26} fill="currentColor" /> はじめる</button>
+          </div>
+          <div className="glass relative min-w-0 p-4 sm:p-6 space-y-4">
             <div role="group" aria-label="この週に やった日">
-              <div className="text-xs font-bold text-muted mb-1">この週に やった日</div>
-              <div className="grid grid-cols-7 gap-1 sm:gap-2 max-w-[400px] text-center">
+              <div className="text-sm font-black text-content mb-2">この週に やった日</div>
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
                 {week.map((d) => {
                   const on = days.includes(d.key);
                   return (
-                    <div key={d.key} role="img" aria-label={`${d.dow}曜日 ${on ? 'やった' : ''}${d.today ? '（きょう）' : ''}`} className="flex flex-col items-center gap-1">
-                      <span className={`text-xs font-black ${d.today ? 'text-brand' : 'text-muted'}`}>{d.dow}</span>
-                      <span className={`w-9 h-9 sm:w-11 sm:h-11 !rounded-full inline-flex items-center justify-center ${on ? 'nm-selected' : 'nm-inset nm-sm'} ${d.today ? 'outline-[3px] outline-solid outline-offset-2 outline-brand' : ''}`}>
+                    <div key={d.key} role="img" aria-label={`${d.dow}曜日 ${on ? 'やった' : ''}${d.today ? '（きょう）' : ''}`} className="flex flex-col items-center gap-1.5">
+                      <span className={`text-xs font-black ${d.today ? 'text-brand-strong' : 'text-content'}`}>{d.dow}</span>
+                      <span className={`w-9 h-9 lg:w-11 lg:h-11 !rounded-full inline-flex items-center justify-center ${on ? 'nm-selected' : 'nm-inset nm-sm'} ${d.today ? 'outline-[3px] outline-solid outline-offset-2 outline-brand' : ''}`}>
                         {on && <Check size={22} strokeWidth={3.5} />}
                       </span>
                     </div>
@@ -127,14 +128,14 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
             {due.length > 0 && (
               <div className="flex flex-wrap gap-2" role="group" aria-label="わすれかけ">
                 {due.slice(0, 4).map((d) => (
-                  <span key={d.skillId} className="nm-inset nm-sm !rounded-full inline-flex items-center gap-2 pl-3 pr-1.5 py-1 text-sm font-black text-content">
+                  <span key={d.skillId} className="rounded-full bg-white/80 inline-flex items-center gap-2 pl-3 pr-1.5 py-1 text-sm font-black text-content">
                     {SKILL_BY_ID[d.skillId]?.label} <ForgettingChip kind={d.kind} />
                   </span>
                 ))}
               </div>
             )}
-            <div className="nm-inset empty:hidden">
-              <ClassGoalMeter goal={goal} accent="#1d4ed8" doneColor="#92400e" textColor="#1f2c3a" trackColor="#d5dce5" />
+            <div className="rounded-3xl bg-white/70 empty:hidden">
+              <ClassGoalMeter goal={goal} accent="#1d4ed8" doneColor="#92400e" textColor="#14213d" trackColor="#d6deeb" />
             </div>
           </div>
         </section>
@@ -149,19 +150,19 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
         {/* 本番もぎ・とくべつな へや・コレクション */}
         <section className="grid gap-5 lg:grid-cols-3">
           <button onClick={onMock} className="nm-raised text-left whitespace-normal p-5 flex items-center gap-4">
-            <span className="nm-icon text-brand"><Timer size={28} /></span>
+            <RoomIcon icon={Timer} />
             <span className="min-w-0"><span className="block text-xl font-black text-content">本番もぎ</span><span className="block text-sm font-bold text-muted">TIMSS と 同じ 画面で 18分か 36分</span></span>
             {go}
           </button>
           <div className="nm-panel !rounded-[28px] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-amber-700" size={24} /> とくべつな へや</div>
+            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-brand" size={24} /> とくべつな へや</div>
             <div className="flex flex-col gap-3">
               <button onClick={() => onPsi('ensoku')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-math">算数：えんそくの けいかく{go}</button>
               <button onClick={() => onPsi('mebae')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-sci">理科：たねの めばえ 実験{go}</button>
             </div>
           </div>
           <button onClick={onZukan} className="nm-raised text-left whitespace-normal p-5 flex items-center gap-4">
-            <span className="nm-icon text-sci"><BookMarked size={28} /></span>
+            <RoomIcon icon={BookMarked} accent="sci" />
             <span className="min-w-0"><span className="block text-xl font-black text-content">コレクション</span><span className="block text-sm font-bold text-muted">理科の カードを あつめよう</span></span>
             {go}
           </button>

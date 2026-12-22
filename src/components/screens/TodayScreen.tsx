@@ -10,7 +10,7 @@ import { playClear } from '../../lib/sound';
 import { useDue } from '../../lib/useDue';
 import { useProgressStore } from '../../store/progressStore';
 import { Run, type Step } from './Run';
-import { Art } from '../ui/Art';
+import { RoomIcon } from '../ui/RoomIcon';
 
 export const TodayScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   const { serverDue } = useDue();
@@ -33,8 +33,7 @@ export const TodayScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
         ) : (
           <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
             <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
-            <Art name="hero" eager className="w-full aspect-[14/9] max-h-[220px]" />
-            <span className="nm-icon !w-20 !h-20 mx-auto text-amber-700"><PartyPopper size={44} /></span>
+            <RoomIcon icon={PartyPopper} size="lg" />
             <h2 className="text-3xl font-black text-content">きょうの 5問、おわり！</h2>
             <p className="text-xl font-bold text-content">{praiseClear(okCount === steps.length)}</p>
             <p className="text-lg font-bold text-muted">せいかいした もんだい：{okCount} もん。まちがえた ところは、また あした 出てくるよ。</p>

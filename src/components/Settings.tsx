@@ -24,8 +24,8 @@ export const Settings: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       className="fixed inset-0 z-[200] bg-slate-900/35 flex items-center justify-center p-4 overflow-y-auto">
       <motion.div initial={{ scale: 0.97, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.97, y: 12 }} onClick={(e) => e.stopPropagation()}
         role="dialog" aria-modal="true" aria-label="せってい"
-        style={{ boxShadow: '0 24px 60px -16px rgba(20,32,48,.45)' }}
-        className="nm-panel p-5 sm:p-6 max-w-lg w-full my-auto">
+        style={{ background: 'linear-gradient(140deg, rgba(255,255,255,.94), rgba(240,245,253,.86))' }}
+        className="glass p-5 sm:p-6 max-w-lg w-full my-auto">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-2xl font-black text-content">せってい</h2>
           <button onClick={onClose} className="nm-raised nm-sm !rounded-full min-h-[48px] min-w-[48px] text-content flex items-center justify-center" aria-label="とじる"><X size={24} /></button>
