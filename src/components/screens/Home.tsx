@@ -1,11 +1,14 @@
-/** ホーム：きょうの5問／せかい たんけん（算数・理科の地図）／本番もぎ／たんけん課題／ずかん／この週に やった日 */
+/** ホーム：きょうの5問（この週に やった日）／算数の へや・理科の へや／本番もぎ／とくべつな へや／コレクション */
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Settings as SettingsIcon, Play, Timer, Compass, BookMarked, Map as MapIcon, CalendarDays, Check } from 'lucide-react';
+import { Settings as SettingsIcon, Play, Timer, Compass, BookMarked, Check, ChevronRight } from 'lucide-react';
 import { ForgettingChip, ClassGoalMeter, useClassWeekGoal } from 'learning-app-kit/react';
 import { isMastered } from 'learning-app-kit/review';
 import { Settings } from '../Settings';
 import { GoalRing } from '../ui/GoalRing';
+import { RoomIcon } from '../ui/RoomIcon';
+import { RichText } from '../figures/RichText';
+import { ROOM_HOOKS } from '../../content/roomHooks';
 import { MATH_MODULES, SCI_MODULES, SKILLS, SKILL_BY_ID } from '../../content/skills';
 import { useProgressStore } from '../../store/progressStore';
 import { useProfileStore, WHEN_LABEL } from '../../store/profileStore';
@@ -48,95 +51,121 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
   const availableSkills = useMemo(() => { const ok = new Set(allSkillIds()); return SKILLS.filter((s) => ok.has(s.id)); }, [contentReady]);
   const done = (id: string) => isMastered(mastery[id] as never);
 
-  const region = (key: string, name: string, subj: 'math' | 'sci') => {
+  const room = (key: string, name: string, subj: 'math' | 'sci') => {
     const list = availableSkills.filter((s) => s.module === key);
     const n = list.filter((s) => done(s.id)).length;
     return (
-      <button key={key} onClick={() => onExplore(key)} className={`tap text-left rounded-2xl border-2 p-4 min-h-[84px] bg-surface hover:shadow-md transition ${subj === 'sci' ? 'border-sci/30 hover:border-sci' : 'border-brand/25 hover:border-brand'}`}>
-        <div className={`font-black text-lg ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{name}</div>
-        <div className="text-sm font-bold text-muted mt-1">できるように なった：<span className="font-black text-content text-base">{n}</span> / {list.length} スキル</div>
-        <div className="flex gap-1 mt-2" aria-hidden>{list.map((s) => <span key={s.id} className={`h-2.5 flex-1 rounded-full ${done(s.id) ? (subj === 'sci' ? 'bg-sci' : 'bg-brand') : 'bg-surface-3'}`} />)}</div>
+      <button key={key} onClick={() => onExplore(key)} className="nm-raised text-left whitespace-normal p-4 sm:p-5 flex flex-col gap-3">
+        <span className="flex items-center gap-3">
+          <RoomIcon name={key} />
+          <span className={`flex-1 min-w-0 font-black text-lg lg:text-xl leading-tight ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{name.replace('ものの', 'ものの\u200b')}</span>
+          <ChevronRight size={22} strokeWidth={3} className={`shrink-0 ${subj === 'sci' ? 'text-sci' : 'text-math'}`} aria-hidden />
+        </span>
+        <span className="block text-sm font-bold text-content leading-snug"><RichText text={ROOM_HOOKS[key] ?? ''} /></span>
+        <span className="mt-auto block text-xs font-bold text-muted leading-snug">できるように なった わざ <span className="whitespace-nowrap"><span className="font-black text-content text-sm">{n}</span> / {list.length}</span></span>
+        <span className="nm-inset nm-sm !rounded-full flex gap-[3px] p-[3px]" aria-hidden>
+          {list.map((s) => <span key={s.id} data-accent={subj} className={`h-2.5 flex-1 rounded-full ${done(s.id) ? 'bar-on' : 'bg-surface-3'}`} />)}
+        </span>
       </button>
     );
   };
 
+  const floor = (subj: 'math' | 'sci', title: string, mods: Record<string, string>) => (
+    <section className="space-y-4" aria-label={title}>
+      <h2 className="flex items-center gap-3 text-2xl font-black text-content">
+        <span className={`w-3 h-7 rounded-full ${subj === 'sci' ? 'bg-sci' : 'bg-brand'}`} aria-hidden />{title}
+      </h2>
+      <div className={`grid gap-5 sm:grid-cols-2 md:grid-cols-3 ${subj === 'sci' ? 'lg:grid-cols-4' : ''}`}>{Object.entries(mods).map(([k, v]) => room(k, v, subj))}</div>
+    </section>
+  );
+
+  const go = <span className="ml-auto shrink-0 text-muted" aria-hidden><ChevronRight size={22} strokeWidth={3} /></span>;
+
   return (
     <div className="h-screen overflow-y-auto bg-bg">
-      <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div><h1 className="text-xl md:text-2xl font-black text-content leading-tight">せかい たんけん</h1><p className="text-xs md:text-sm font-bold text-muted">TIMSS たいさく｜算数と 理科</p></div>
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-20 glass-bar glass-top">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-black text-content leading-tight">ひらめき びじゅつかん</h1>
+            <p className="text-xs sm:text-sm font-bold text-muted">TIMSS たいさく｜算数と 理科</p>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <GoalRing />
-            <button onClick={() => setShowSettings(true)} className="tap px-3 rounded-xl text-muted hover:bg-surface-2 inline-flex items-center gap-2 font-bold" aria-label="せってい"><SettingsIcon size={22} /><span className="hidden md:inline">せってい</span></button>
+            <button onClick={() => setShowSettings(true)} className="nm-raised nm-sm !rounded-full min-h-[52px] min-w-[52px] sm:px-4 text-content inline-flex items-center justify-center gap-2 font-bold" aria-label="せってい"><SettingsIcon size={22} /><span className="hidden md:inline">せってい</span></button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* きょうの5問 */}
-        <section className="rounded-3xl border-2 border-brand/30 bg-math-soft p-5 md:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 className="text-2xl font-black text-content">きょうの 5問</h2>
-              <p className="text-base font-bold text-muted">{when.length ? `${when.map((w) => WHEN_LABEL[w]).join('・')} に やる` : 'いつ やるかは せっていで きめられるよ'}</p>
+      <main className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-28 space-y-7">
+        {/* きょうの5問（げんかんの 大きな 板） */}
+        <section className="nm-panel relative grid gap-5 lg:gap-8 md:grid-cols-2 items-center p-5 sm:p-8 lg:p-10">
+          <div className="aurora" aria-hidden />
+          <div className="relative min-w-0 space-y-5">
+            <div className="space-y-1">
+              <p className="text-sm sm:text-base font-bold text-muted">{when.length ? `${when.map((w) => WHEN_LABEL[w]).join('・')} に やる` : 'いつ やるかは せっていで きめられるよ'}</p>
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-content leading-tight">きょうの 5問</h2>
+              <p className="text-base font-bold text-muted">算数と 理科を まぜて 5問だけ</p>
             </div>
-            <button onClick={onToday} className="tap px-10 py-4 rounded-3xl bg-brand text-on-brand text-2xl font-black shadow-lg inline-flex items-center gap-3 pulse-ring"><Play size={28} /> はじめる</button>
+            <button onClick={onToday} className="nm-primary w-full sm:w-auto min-h-[72px] px-14 text-2xl font-black inline-flex items-center justify-center gap-3"><Play size={26} fill="currentColor" /> はじめる</button>
           </div>
-          {due.length > 0 && (
-            <div className="flex flex-wrap gap-2" aria-label="わすれかけ">
-              {due.slice(0, 4).map((d) => (
-                <span key={d.skillId} className="inline-flex items-center gap-2 rounded-xl bg-surface border border-line px-3 py-1.5 text-sm font-black text-content">
-                  {SKILL_BY_ID[d.skillId]?.label} <ForgettingChip kind={d.kind} />
-                </span>
-              ))}
+          <div className="glass relative min-w-0 p-4 sm:p-6 space-y-4">
+            <div role="group" aria-label="この週に やった日">
+              <div className="text-sm font-black text-content mb-2">この週に やった日</div>
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
+                {week.map((d) => {
+                  const on = days.includes(d.key);
+                  return (
+                    <div key={d.key} role="img" aria-label={`${d.dow}曜日 ${on ? 'やった' : ''}${d.today ? '（きょう）' : ''}`} className="flex flex-col items-center gap-1.5">
+                      <span className={`text-xs font-black ${d.today ? 'text-brand-strong' : 'text-content'}`}>{d.dow}</span>
+                      <span className={`w-9 h-9 lg:w-11 lg:h-11 !rounded-full inline-flex items-center justify-center ${on ? 'nm-selected' : 'nm-inset nm-sm'} ${d.today ? 'outline-[3px] outline-solid outline-offset-2 outline-brand' : ''}`}>
+                        {on && <Check size={22} strokeWidth={3.5} />}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          )}
-          <ClassGoalMeter goal={goal} accent="#2563eb" doneColor="#d97706" textColor="#1e293b" trackColor="#dbeafe" style={{ background: '#fff', borderRadius: 16, border: '1px solid #dde4ee' }} />
+            {due.length > 0 && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="わすれかけ">
+                {due.slice(0, 4).map((d) => (
+                  <span key={d.skillId} className="rounded-full bg-white/80 inline-flex items-center gap-2 pl-3 pr-1.5 py-1 text-sm font-black text-content">
+                    {SKILL_BY_ID[d.skillId]?.label} <ForgettingChip kind={d.kind} />
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="rounded-3xl bg-white/70 empty:hidden">
+              <ClassGoalMeter goal={goal} accent="#1d4ed8" doneColor="#92400e" textColor="#14213d" trackColor="#d6deeb" />
+            </div>
+          </div>
         </section>
 
-        {/* この週 */}
-        <section className="rounded-3xl border border-line bg-surface p-4">
-          <h2 className="flex items-center gap-2 text-lg font-black text-content mb-3"><CalendarDays size={20} /> この週に やった日</h2>
-          <div className="grid grid-cols-7 gap-2 text-center">
-            {week.map((d) => {
-              const on = days.includes(d.key);
-              return (
-                <div key={d.key} className={`rounded-2xl border-2 py-2 ${d.today ? 'border-brand' : 'border-line'} ${on ? 'bg-math-soft' : 'bg-surface'}`} aria-label={`${d.dow}曜日 ${on ? 'やった' : ''}`}>
-                  <div className="text-sm font-black text-muted">{d.dow}</div>
-                  <div className="h-8 flex items-center justify-center">{on ? <Check className="text-brand" size={26} /> : <span className="w-3 h-3 rounded-full bg-surface-3" />}</div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        {floor('math', '算数の へや', MATH_MODULES)}
+        {floor('sci', '理科の へや', SCI_MODULES)}
 
-        {/* せかい たんけん */}
-        <section className="space-y-4">
-          <h2 className="flex items-center gap-2 text-2xl font-black text-content"><MapIcon /> せかい たんけん</h2>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-3xl border-2 border-brand/25 bg-math-soft/60 p-4 space-y-3">
-              <h3 className="text-xl font-black text-math">算数の 地方</h3>
-              <div className="grid gap-3 sm:grid-cols-2">{Object.entries(MATH_MODULES).map(([k, v]) => region(k, v, 'math'))}</div>
-            </div>
-            <div className="rounded-3xl border-2 border-sci/25 bg-sci-soft/70 p-4 space-y-3">
-              <h3 className="text-xl font-black text-sci">理科の 地方</h3>
-              <div className="grid gap-3 sm:grid-cols-2">{Object.entries(SCI_MODULES).map(([k, v]) => region(k, v, 'sci'))}</div>
-            </div>
-          </div>
-          <button onClick={() => onExplore()} className="tap px-6 py-2 rounded-2xl border-2 border-line bg-surface font-black text-content inline-flex items-center gap-2"><Compass size={20} /> ぜんぶの スキルを 見る</button>
-        </section>
+        <div className="flex justify-center">
+          <button onClick={() => onExplore()} className="nm-raised !rounded-full min-h-[56px] px-8 font-black text-content inline-flex items-center gap-2"><Compass size={20} /> ぜんぶの へやを 見る <ChevronRight size={20} /></button>
+        </div>
 
-        {/* 本番もぎ・たんけん課題・ずかん */}
-        <section className="grid gap-4 md:grid-cols-3">
-          <button onClick={onMock} className="tap text-left rounded-3xl border-2 border-line bg-surface p-5 hover:border-faint min-h-[120px]"><Timer className="text-brand mb-2" size={30} /><div className="text-xl font-black text-content">本番もぎ</div><div className="text-sm font-bold text-muted">TIMSS と 同じ 画面で 18分・36分</div></button>
-          <div className="rounded-3xl border-2 border-line bg-surface p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-amber-600" size={26} /> たんけん課題</div>
-            <div className="flex flex-col gap-2">
-              <button onClick={() => onPsi('ensoku')} className="tap rounded-xl border-2 border-brand/30 bg-math-soft px-4 py-2 text-left font-black text-math">算数：えんそくの けいかく</button>
-              <button onClick={() => onPsi('mebae')} className="tap rounded-xl border-2 border-sci/30 bg-sci-soft px-4 py-2 text-left font-black text-sci">理科：たねの めばえ 実験</button>
+        {/* 本番もぎ・とくべつな へや・コレクション */}
+        <section className="grid gap-5 lg:grid-cols-3">
+          <button onClick={onMock} className="nm-raised text-left whitespace-normal p-5 flex items-center gap-4">
+            <RoomIcon icon={Timer} />
+            <span className="min-w-0"><span className="block text-xl font-black text-content">本番もぎ</span><span className="block text-sm font-bold text-muted">TIMSS と 同じ 画面で 18分か 36分</span></span>
+            {go}
+          </button>
+          <div className="nm-panel !rounded-[28px] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-brand" size={24} /> とくべつな へや</div>
+            <div className="flex flex-col gap-3">
+              <button onClick={() => onPsi('ensoku')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-math">算数：えんそくの けいかく{go}</button>
+              <button onClick={() => onPsi('mebae')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-sci">理科：たねの めばえ 実験{go}</button>
             </div>
           </div>
-          <button onClick={onZukan} className="tap text-left rounded-3xl border-2 border-line bg-surface p-5 hover:border-faint min-h-[120px]"><BookMarked className="text-sci mb-2" size={30} /><div className="text-xl font-black text-content">ずかん</div><div className="text-sm font-bold text-muted">理科の カードを あつめよう</div></button>
+          <button onClick={onZukan} className="nm-raised text-left whitespace-normal p-5 flex items-center gap-4">
+            <RoomIcon icon={BookMarked} accent="sci" />
+            <span className="min-w-0"><span className="block text-xl font-black text-content">コレクション</span><span className="block text-sm font-bold text-muted">理科の カードを あつめよう</span></span>
+            {go}
+          </button>
         </section>
       </main>
       <AnimatePresence>{showSettings && <Settings onClose={() => setShowSettings(false)} />}</AnimatePresence>

@@ -1,4 +1,4 @@
-/** たんけん課題（PSI）：えんそくの けいかく（算数）／たねの めばえ 実験（理科） */
+/** とくべつな へや（PSI の課題）：えんそくの けいかく（算数）／たねの めばえ 実験（理科） */
 import React, { useMemo, useState } from 'react';
 import { FlaskConical, Play, Check, RotateCcw, Compass } from 'lucide-react';
 import { AppShell } from '../shared/AppShell';
@@ -8,6 +8,7 @@ import { praiseClear } from '../../lib/praise';
 import { playClear, playCorrect } from '../../lib/sound';
 import { useProgressStore } from '../../store/progressStore';
 import { QuestionRound } from '../round/QuestionRound';
+import { RoomIcon } from '../ui/RoomIcon';
 import { RichText } from '../figures/RichText';
 import { FigureView } from '../figures/FigureView';
 
@@ -43,11 +44,12 @@ const SimStep: React.FC<{ step: Extract<PsiStep, { kind: 'sim' }>; kicker: strin
     </div>
   );
   return (
-    <div className="max-w-4xl mx-auto w-full p-4 md:p-6 pb-32 md:pb-32 space-y-5">
+    <div className="max-w-4xl mx-auto w-full p-4 md:p-6 pb-32 md:pb-32">
+      <div className="q-sheet space-y-5">
       <div className="text-sm font-black text-muted">{kicker}</div>
       <div className="rounded-3xl border-2 border-sci/30 bg-sci-soft p-5"><p className="text-xl font-black text-content leading-relaxed"><FlaskConical className="inline text-sci mr-1" size={22} /> {step.stem}</p></div>
       <div className="grid gap-4 md:grid-cols-2">{sets(A, setA, 'たね A')}{sets(B, setB, 'たね B')}</div>
-      <div className="flex justify-center"><button onClick={run} className="tap px-10 py-3 rounded-2xl bg-sci text-white font-black text-xl shadow inline-flex items-center gap-2"><Play size={20} /> やってみる</button></div>
+      <div className="flex justify-center"><button onClick={run} data-accent="sci" className="nm-primary min-h-[60px] px-10 font-black text-xl inline-flex items-center gap-2"><Play size={20} /> やってみる</button></div>
       {ran && (
         <div className="rounded-3xl border-2 border-line bg-surface p-4 space-y-3 pop">
           <FigureView figure={{ type: 'table', head: ['めの 長さ（mm）', ...SEED_DAYS], rows: [['たね A', ...seedGrowth(ran.a)], ['たね B', ...seedGrowth(ran.b)]] }} />
@@ -56,9 +58,10 @@ const SimStep: React.FC<{ step: Extract<PsiStep, { kind: 'sim' }>; kicker: strin
             : <p className="font-bold text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">{ran.diffs === 0 ? 'A と B が 同じ 条件だよ。調べたい 条件を 1つ ちがえて みよう。' : `ちがう ところが ${ran.diffs}つ あるよ。1つだけ ちがえると、何が 原因か わかるよ。`}<RotateCcw className="inline ml-1" size={16} /></p>}
         </div>
       )}
-      <div className="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-line p-3 z-30">
+      </div>
+      <div className="fixed bottom-0 inset-x-0 glass-bar glass-bottom p-3 z-30">
         <div className="max-w-4xl mx-auto flex justify-end">
-          <button disabled={!ok} onClick={() => onDone(first === true)} className={`tap px-8 py-3 rounded-2xl text-xl font-black shadow ${ok ? 'bg-sci text-white' : 'bg-surface-3 text-faint'}`}>つぎへ</button>
+          <button disabled={!ok} onClick={() => onDone(first === true)} data-accent="sci" className="nm-primary min-h-[60px] min-w-[200px] px-8 text-xl font-black">つぎへ</button>
         </div>
       </div>
     </div>
@@ -84,16 +87,16 @@ export const PsiScreen: React.FC<{ kind: 'ensoku' | 'mebae'; onExit: () => void 
   const next = (final?: { s: string; c: boolean }[]) => { if (i === task.steps.length - 1) finish(final ?? res); else setI(i + 1); };
 
   return (
-    <AppShell title={task.title} subtitle="たんけん課題" onBack={leave}>
+    <AppShell title={task.title} subtitle="とくべつな へや" onBack={leave}>
       <div className="h-full overflow-y-auto">
         {!started && (
           <div className="max-w-2xl mx-auto p-6 space-y-5">
-            <div className={`rounded-3xl border-2 p-6 space-y-3 ${accent === 'sci' ? 'border-sci/30 bg-sci-soft' : 'border-brand/20 bg-math-soft'}`}>
-              <div className="inline-flex items-center gap-2 font-black text-muted"><Compass size={20} /> たんけん課題</div>
+            <div className="nm-panel p-5 sm:p-7 space-y-4">
+              <div className={`nm-tag font-black text-sm ${accent === 'sci' ? 'text-sci' : 'text-math'}`}><Compass size={18} /> とくべつな へや</div>
               <h2 className="text-3xl font-black text-content">{task.title}</h2>
               <p className="text-lg font-bold text-content leading-relaxed"><RichText text={task.intro} /></p>
             </div>
-            <button onClick={() => setStarted(true)} className={`tap px-10 py-3 rounded-2xl text-xl font-black shadow ${accent === 'sci' ? 'bg-sci text-white' : 'bg-brand text-on-brand'}`}>はじめる</button>
+            <div className="flex justify-center"><button onClick={() => setStarted(true)} data-accent={accent} className="nm-primary min-h-[64px] px-14 text-xl font-black">はじめる</button></div>
           </div>
         )}
         {started && !done && step?.kind === 'item' && (
@@ -105,11 +108,14 @@ export const PsiScreen: React.FC<{ kind: 'ensoku' | 'mebae'; onExit: () => void 
           <SimStep key={i} step={step} kicker={kicker} onDone={(ok) => { const r = { s: 'bc-lifecycle', c: ok }; add(r); next([...res, r]); }} />
         )}
         {done && (
-          <div className="max-w-xl mx-auto p-6 text-center space-y-5 pop">
+          <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
+            <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
+            <RoomIcon icon={Compass} size="lg" accent={accent} />
             <h2 className="text-3xl font-black text-content">「{task.title}」 おわり！</h2>
             <p className="text-xl font-bold text-content">{praiseClear(res.every((x) => x.c))}</p>
             <p className="text-lg font-bold text-muted">さいごまで じっくり 考えたね。</p>
-            <button onClick={onExit} className="tap px-10 py-3 rounded-2xl text-xl font-black bg-brand text-on-brand shadow">ホームへ</button>
+            <button onClick={onExit} data-accent={accent} className="nm-primary min-h-[64px] px-12 text-xl font-black">ホームへ</button>
+            </div>
           </div>
         )}
       </div>

@@ -4,7 +4,7 @@
  * 終わったら「できた問題」「ふりかえる問題」を 1問ずつ 解説つきで 見る（％と点数は 出さない）。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, EyeOff, Flag, ChevronLeft, ChevronRight, ListChecks, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Clock, EyeOff, Flag, ChevronLeft, ChevronRight, ListChecks, CheckCircle2, RotateCcw, Check } from 'lucide-react';
 import { AppShell } from '../shared/AppShell';
 import type { Item } from '../../content/types';
 import { SKILL_BY_ID } from '../../content/skills';
@@ -84,19 +84,23 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   // ---------------- はじめ ----------------
   if (phase === 'setup') {
     const choices: { m: Mode; t: string; s: string; cls: string }[] = [
-      { m: 'math', t: '算数  18分', s: '約12問（1ブロック）', cls: 'border-brand/40 hover:border-brand bg-math-soft' },
-      { m: 'sci', t: '理科  18分', s: '約12問（1ブロック）', cls: 'border-sci/40 hover:border-sci bg-sci-soft' },
-      { m: 'both', t: '算数＋理科  36分', s: 'TIMSS と 同じ（算数のあとに 理科）', cls: 'border-line hover:border-faint bg-surface' },
+      { m: 'math', t: '算数  18分', s: '約12問（1ブロック）', cls: 'bg-brand' },
+      { m: 'sci', t: '理科  18分', s: '約12問（1ブロック）', cls: 'bg-sci' },
+      { m: 'both', t: '算数＋理科  36分', s: 'TIMSS と 同じ（算数のあとに 理科）', cls: 'bg-linear-to-b from-brand from-50% to-sci to-50%' },
     ];
     return (
       <AppShell title="本番もぎ" subtitle="TIMSS と 同じ 画面で れんしゅう" onBack={onExit}>
         <div className="h-full overflow-y-auto p-6">
-          <div className="max-w-2xl mx-auto space-y-4">
-            <p className="text-lg font-bold text-content">とちゅうでは 正しいか どうかは 出ないよ。わからない ときは 旗を 立てて、あとで もどろう。時計は 「かくす」で 消せるよ。</p>
+          <div className="max-w-2xl mx-auto space-y-5">
+            <p className="nm-inset p-4 text-lg font-bold text-content">とちゅうでは 正しいか どうかは 出ないよ。わからない ときは 旗を 立てて、あとで もどろう。時計は 「かくす」で 消せるよ。</p>
             {choices.map((c) => (
-              <button key={c.m} onClick={() => start(c.m)} className={`tap w-full text-left rounded-3xl border-2 p-5 ${c.cls}`}>
-                <div className="text-2xl font-black text-content">{c.t}</div>
-                <div className="text-base font-bold text-muted">{c.s}</div>
+              <button key={c.m} onClick={() => start(c.m)} className="nm-raised w-full text-left whitespace-normal p-5 flex items-center gap-4">
+                <span className={`w-3 self-stretch rounded-full shrink-0 ${c.cls}`} aria-hidden />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-2xl font-black text-content whitespace-pre-wrap">{c.t}</span>
+                  <span className="block text-base font-bold text-muted">{c.s}</span>
+                </span>
+                <ChevronRight size={24} strokeWidth={3} className="shrink-0 text-muted" aria-hidden />
               </button>
             ))}
           </div>
@@ -107,12 +111,14 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
 
   // ---------------- 見直し ----------------
   const chips = (onPick: (i: number) => void) => (
-    <div className="flex flex-wrap gap-2" role="list">
+    <div className="flex flex-wrap gap-2 sm:gap-3" role="list">
       {qs.map((q, i) => (
         <button key={i} role="listitem" onClick={() => onPick(i)} aria-label={`${i + 1}ばん ${answered(i) ? 'こたえた' : 'まだ'}${flags[i] ? ' 旗あり' : ''}`}
-          className={`tap relative w-12 h-12 rounded-xl border-2 font-black text-lg ${i === cur && phase === 'test' ? 'ring-2 ring-offset-1 ring-brand' : ''} ${answered(i) ? (q.block === 'sci' ? 'border-sci bg-sci-soft text-sci' : 'border-brand bg-math-soft text-math') : 'border-line bg-surface text-muted'}`}>
+          data-accent={q.block}
+          className={`relative w-12 h-12 !rounded-2xl font-black text-lg ${i === cur && phase === 'test' ? 'outline-[3px] outline-solid outline-offset-2 outline-content' : ''} ${answered(i) ? 'nm-selected' : 'nm-raised nm-sm text-muted'}`}>
           {i + 1}
-          {flags[i] && <Flag size={14} className="absolute -top-1.5 -right-1.5 text-rose-600 fill-rose-500" />}
+          {answered(i) && <Check size={13} strokeWidth={4} className="absolute right-1 bottom-1" aria-hidden />}
+          {flags[i] && <Flag size={16} className="absolute -top-1.5 -right-1.5 text-rose-700 fill-rose-600" />}
         </button>
       ))}
     </div>
@@ -127,13 +133,13 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
           <div className="max-w-3xl mx-auto space-y-5">
             <p className="text-lg font-bold text-content">もんだいの 番号を おすと、その もんだいに もどれるよ。</p>
             {chips((i) => { setCur(i); setPhase('test'); })}
-            <ul className="space-y-1 text-base font-bold text-content">
+            <ul className="nm-inset p-4 space-y-1 text-base font-bold text-content">
               <li>まだ こたえていない もんだい：{unanswered.length === 0 ? 'なし' : unanswered.map((i) => i + 1).join('、')}</li>
               <li className="flex items-center gap-1"><Flag size={16} className="text-rose-600 fill-rose-500" /> 旗を 立てた もんだい：{flagged.length === 0 ? 'なし' : flagged.map((i) => i + 1).join('、')}</li>
             </ul>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button onClick={() => { setCur(unanswered[0] ?? flagged[0] ?? 0); setPhase('test'); }} className="tap px-6 py-3 rounded-2xl border-2 border-line font-black text-content inline-flex items-center gap-2"><RotateCcw size={18} /> もんだいに もどる</button>
-              <button onClick={finish} className="tap px-8 py-3 rounded-2xl bg-brand text-on-brand font-black text-lg shadow inline-flex items-center gap-2"><CheckCircle2 size={20} /> おわる</button>
+            <div className="flex flex-wrap gap-5 pt-2">
+              <button onClick={() => { setCur(unanswered[0] ?? flagged[0] ?? 0); setPhase('test'); }} className="nm-raised !rounded-full min-h-[56px] px-6 font-black text-content inline-flex items-center gap-2"><RotateCcw size={18} /> もんだいに もどる</button>
+              <button onClick={finish} className="nm-primary min-h-[56px] px-10 font-black text-lg inline-flex items-center gap-2"><CheckCircle2 size={20} /> おわる</button>
             </div>
           </div>
         </div>
@@ -146,19 +152,20 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
     const good = qs.map((_, i) => i).filter((i) => okList[i]);
     const back = qs.map((_, i) => i).filter((i) => !okList[i]);
     const tile = (i: number, ok: boolean) => (
-      <button key={i} onClick={() => { setDetail(i); setPhase('detail'); }} className={`tap text-left rounded-2xl border-2 p-3 min-h-[64px] flex items-center gap-3 ${ok ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
-        <span className="w-10 h-10 rounded-full bg-surface flex items-center justify-center font-black text-lg text-content shrink-0">{i + 1}</span>
-        <span className="font-bold text-content leading-tight"><span className={`text-xs font-black block ${qs[i]!.block === 'sci' ? 'text-sci' : 'text-math'}`}>{blockLabel(qs[i]!.block)}</span>{SKILL_BY_ID[qs[i]!.item.skillId]?.label}</span>
+      <button key={i} onClick={() => { setDetail(i); setPhase('detail'); }} className={`nm-feedback !rounded-3xl text-left whitespace-normal border-2 p-3 min-h-[72px] flex items-center gap-3 active:scale-[.98] ${ok ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
+        <span className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center font-black text-lg text-content shrink-0">{i + 1}</span>
+        <span className="flex-1 min-w-0 font-bold text-content leading-tight"><span className={`text-xs font-black block ${qs[i]!.block === 'sci' ? 'text-sci' : 'text-math'}`}>{blockLabel(qs[i]!.block)}</span>{SKILL_BY_ID[qs[i]!.item.skillId]?.label}</span>
+        <ChevronRight size={20} strokeWidth={3} className="shrink-0 text-muted" aria-hidden />
       </button>
     );
     return (
       <AppShell title="ふりかえり" subtitle="1問ずつ 解説を 見よう" onBack={onExit}>
         <div className="h-full overflow-y-auto p-4 md:p-6">
           <div className="max-w-4xl mx-auto space-y-6">
-            <p className="text-xl font-black text-content">さいごまで やりとおせたね。もんだいを おすと 解説が 出るよ。</p>
-            <section><h2 className="text-lg font-black text-emerald-700 mb-2">できた問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{good.length ? good.map((i) => tile(i, true)) : <p className="font-bold text-muted">（つぎは もっと 見つかるよ）</p>}</div></section>
-            <section><h2 className="text-lg font-black text-amber-700 mb-2">ふりかえる問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{back.length ? back.map((i) => tile(i, false)) : <p className="font-bold text-muted">（ぜんぶ できたよ！）</p>}</div></section>
-            <button onClick={onExit} className="tap px-10 py-3 rounded-2xl text-xl font-black bg-brand text-on-brand shadow">ホームへ</button>
+            <p className="nm-inset p-4 text-xl font-black text-content">さいごまで やりとおせたね。もんだいを おすと 解説が 出るよ。</p>
+            <section><h2 className="text-lg font-black text-emerald-800 mb-3">できた問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{good.length ? good.map((i) => tile(i, true)) : <p className="font-bold text-muted">（つぎは もっと 見つかるよ）</p>}</div></section>
+            <section><h2 className="text-lg font-black text-amber-800 mb-3">ふりかえる問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{back.length ? back.map((i) => tile(i, false)) : <p className="font-bold text-muted">（ぜんぶ できたよ！）</p>}</div></section>
+            <button onClick={onExit} className="nm-primary min-h-[64px] px-12 text-xl font-black">ホームへ</button>
           </div>
         </div>
       </AppShell>
@@ -173,18 +180,18 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
         <div className="h-full overflow-y-auto">
           <div className="max-w-6xl mx-auto w-full p-4 md:p-6 pb-28 md:pb-28">
             <QuestionBody item={q.item} resp={resps[detail]!} setResp={() => {}} reasonResp={reasons[detail]!} setReason={() => {}} stage="reason" locked reveal accent={q.block} showReason />
-            <div className={`mt-6 rounded-3xl border-2 p-5 space-y-3 ${ok ? 'border-emerald-400 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
+            <div className={`nm-feedback mt-7 border-2 p-5 sm:p-6 space-y-3 ${ok ? 'border-emerald-400 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
               <div className="font-black text-xl text-content">{ok ? 'できた問題' : 'ふりかえる問題'}</div>
               {!ok && <p className="font-bold text-content">ただしい こたえ：<span className="font-black text-lg"><RichText text={answerText(q.item.answer)} /></span></p>}
-              {wrongDiag && <p className="font-bold text-content bg-surface rounded-2xl p-3 border border-line"><RichText text={wrongDiag.hint} /></p>}
+              {wrongDiag && <p className="font-bold text-content bg-white rounded-2xl p-3 border border-line"><RichText text={wrongDiag.hint} /></p>}
               <p className="font-bold text-content leading-relaxed"><RichText text={q.item.explain} /></p>
             </div>
           </div>
-          <div className="fixed bottom-0 inset-x-0 bg-surface/95 border-t border-line p-3 z-30">
-            <div className="max-w-6xl mx-auto flex justify-between">
-              <button disabled={detail === 0} onClick={() => setDetail(detail - 1)} className="tap px-6 py-2 rounded-2xl border-2 border-line font-black inline-flex items-center gap-1 disabled:opacity-40"><ChevronLeft /> まえ</button>
-              <button onClick={() => setPhase('result')} className="tap px-6 py-2 rounded-2xl border-2 border-line font-black">一覧へ</button>
-              <button disabled={detail === qs.length - 1} onClick={() => setDetail(detail + 1)} className="tap px-6 py-2 rounded-2xl border-2 border-line font-black inline-flex items-center gap-1 disabled:opacity-40">つぎ <ChevronRight /></button>
+          <div className="fixed bottom-0 inset-x-0 glass-bar glass-bottom p-3 z-30">
+            <div className="max-w-6xl mx-auto flex justify-between gap-3">
+              <button disabled={detail === 0} onClick={() => setDetail(detail - 1)} className="nm-raised nm-sm !rounded-full min-h-[52px] px-6 font-black inline-flex items-center gap-1"><ChevronLeft /> まえ</button>
+              <button onClick={() => setPhase('result')} className="nm-raised nm-sm !rounded-full min-h-[52px] px-6 font-black">一覧へ</button>
+              <button disabled={detail === qs.length - 1} onClick={() => setDetail(detail + 1)} className="nm-raised nm-sm !rounded-full min-h-[52px] px-6 font-black inline-flex items-center gap-1">つぎ <ChevronRight /></button>
             </div>
           </div>
         </div>
@@ -200,11 +207,11 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   return (
     <AppShell title={`${blockLabel(q.block)}  ${cur + 1} / ${qs.length}`} subtitle="こたえが 正しいかは あとで わかるよ" onBack={leave}>
       <div className="h-full flex flex-col">
-        <div className="shrink-0 bg-surface border-b border-line px-4 py-2 flex items-center gap-3 flex-wrap">
+        <div className="shrink-0 bg-surface px-4 py-3 flex items-center gap-4 flex-wrap shadow-[0_6px_14px_rgb(163_177_198/.28)] relative z-10">
           <div className="flex-1 min-w-[260px]">{chips(setCur)}</div>
           <div className="flex items-center gap-2">
-            {!hideClock && <span className={`inline-flex items-center gap-1 font-black text-xl tabular-nums ${left < 60 ? 'text-rose-600' : 'text-content'}`}><Clock size={20} /> {fmt(Math.max(0, left))}</span>}
-            <button onClick={() => setHideClock(!hideClock)} className="tap px-3 rounded-xl border-2 border-line font-black text-muted inline-flex items-center gap-1" aria-pressed={hideClock}>
+            {!hideClock && <span className={`nm-inset nm-sm !rounded-full px-4 min-h-[48px] inline-flex items-center gap-1.5 font-black text-xl tabular-nums ${left < 60 ? 'text-rose-700' : 'text-content'}`}><Clock size={20} /> {fmt(Math.max(0, left))}</span>}
+            <button onClick={() => setHideClock(!hideClock)} className="nm-raised nm-sm !rounded-full min-h-[48px] px-4 font-black text-muted inline-flex items-center gap-1.5" aria-pressed={hideClock}>
               {hideClock ? <><Clock size={18} /> 時計を 見る</> : <><EyeOff size={18} /> かくす</>}
             </button>
           </div>
@@ -214,18 +221,18 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
             <QuestionBody key={cur} item={q.item} resp={resps[cur]!} setResp={setResp} reasonResp={reasons[cur]!} setReason={setReason} stage="answer" locked={false} accent={q.block} showReason={hasAnswer(q.item.answer, resps[cur]!)} />
           </div>
         </div>
-        <div className="shrink-0 bg-surface border-t border-line p-3">
+        <div className="shrink-0 glass-bar glass-bottom p-3 relative z-10">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
             <button onClick={() => setFlags((a) => a.map((x, i) => (i === cur ? !x : x)))} aria-pressed={flags[cur]}
-              className={`tap px-5 rounded-2xl border-2 font-black inline-flex items-center gap-2 ${flags[cur] ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-line text-content'}`}>
-              <Flag size={18} className={flags[cur] ? 'fill-rose-500' : ''} /> 旗を 立てる
+              className={`!rounded-full min-h-[52px] px-5 font-black inline-flex items-center gap-2 ${flags[cur] ? 'nm-selected bg-none bg-rose-700' : 'nm-raised nm-sm text-content'}`}>
+              <Flag size={18} className={flags[cur] ? 'fill-white' : ''} /> 旗を 立てる{flags[cur] && <Check size={18} strokeWidth={3.5} aria-hidden />}
             </button>
-            <div className="flex items-center gap-2">
-              <button disabled={cur === 0} onClick={() => setCur(cur - 1)} className="tap px-5 rounded-2xl border-2 border-line font-black inline-flex items-center gap-1 disabled:opacity-40"><ChevronLeft /> まえ</button>
-              <button onClick={() => setPhase('review')} className="tap px-5 rounded-2xl border-2 border-line font-black inline-flex items-center gap-1"><ListChecks size={18} /> みなおし</button>
+            <div className="flex items-center gap-3">
+              <button disabled={cur === 0} onClick={() => setCur(cur - 1)} className="nm-raised nm-sm !rounded-full min-h-[52px] px-4 sm:px-5 font-black inline-flex items-center gap-1"><ChevronLeft /> まえ</button>
+              <button onClick={() => setPhase('review')} className="nm-raised nm-sm !rounded-full min-h-[52px] px-4 sm:px-5 font-black inline-flex items-center gap-1"><ListChecks size={18} /> みなおし</button>
               {lastQ
-                ? <button onClick={() => setPhase('review')} className="tap px-8 py-2 rounded-2xl bg-brand text-on-brand font-black text-lg shadow">みなおしへ</button>
-                : <button onClick={() => setCur(cur + 1)} className="tap px-8 py-2 rounded-2xl bg-brand text-on-brand font-black text-lg shadow inline-flex items-center gap-1">つぎ <ChevronRight /></button>}
+                ? <button onClick={() => setPhase('review')} className="nm-primary nm-sm min-h-[52px] px-6 sm:px-8 font-black text-lg">みなおしへ</button>
+                : <button onClick={() => setCur(cur + 1)} className="nm-primary nm-sm min-h-[52px] px-6 sm:px-8 font-black text-lg inline-flex items-center gap-1">つぎ <ChevronRight /></button>}
             </div>
           </div>
         </div>

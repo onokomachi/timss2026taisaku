@@ -1,6 +1,6 @@
-/** 分野たんけん：スキルを1つえらぶ → 知るカード → 見本（手順を1つずつ）→ 半分見本（ヒント先出し）→ 自分で5問 */
+/** へやを めぐる：スキルを1つえらぶ → 知るカード → 見本（手順を1つずつ）→ 半分見本（ヒント先出し）→ 自分で5問 */
 import React, { useMemo, useState } from 'react';
-import { Check, Map as MapIcon } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { isMastered } from 'learning-app-kit/review';
 import { AppShell } from '../shared/AppShell';
 import { AdaptiveBar } from '../shared/AdaptiveBar';
@@ -17,6 +17,9 @@ import { recordItem } from '../../lib/record';
 import { QuestionRound } from '../round/QuestionRound';
 import { KnowCardView } from './KnowCardView';
 import { ExampleView } from './ExampleView';
+import { RoomIcon } from '../ui/RoomIcon';
+import { RichText } from '../figures/RichText';
+import { ROOM_HOOKS } from '../../content/roomHooks';
 
 type Phase = 'card' | 'example' | 'half' | 'own' | 'done';
 
@@ -31,7 +34,7 @@ const OwnFive: React.FC<{ skillId: string; onEnd: () => void }> = ({ skillId, on
     <div>
       <AdaptiveBar index={ad.index} total={ad.total} leveledUp={ad.leveledUp} onClearLevelUp={ad.clearLevelUp} />
       <QuestionRound key={n} item={item} accent={accent} kicker={`自分で ${n + 1} / 5`} nextLabel={n === 4 ? 'おわる' : 'つぎへ'}
-        extra={gained ? <div className="rounded-2xl bg-sci-soft border-2 border-sci/40 p-3 font-black text-sci">ずかんに カードが 1まい 入ったよ！</div> : undefined}
+        extra={gained ? <div className="rounded-2xl bg-sci-soft border-2 border-sci/40 p-3 font-black text-sci">コレクションに カードが 1まい 入ったよ！</div> : undefined}
         onResult={(r) => { setGained(recordItem('explore', item, r)); ad.onResult(r.correct); }}
         onNext={() => { if (n === 4) onEnd(); else { setN(n + 1); setGained(false); } }} />
     </div>
@@ -48,7 +51,7 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
   const hint = ex ? `見本の やり方は…「${ex.steps.slice(0, -1).join(' → ') || ex.steps[0]}」。さいごの 1つは 自分で！` : undefined;
   const accent = skill.subject;
   return (
-    <AppShell title={skill.label} subtitle={phase === 'half' ? '半分 見本（ヒントを 見て やってみよう）' : phase === 'own' ? '自分で 5問' : '分野たんけん'} onBack={onExit}>
+    <AppShell title={skill.label} subtitle={phase === 'half' ? '半分 見本（ヒントを 見て やってみよう）' : phase === 'own' ? '自分で 5問' : 'へやを めぐる'} onBack={onExit}>
       <div className="h-full overflow-y-auto">
         {phase === 'card' && card && <KnowCardView card={card} accent={accent} onDone={() => { markKnow(skillId); setPhase(ex ? 'example' : 'half'); }} doneLabel="よんだ！ 見本へ" />}
         {phase === 'example' && ex && <ExampleView ex={ex} accent={accent} onDone={() => setPhase('half')} />}
@@ -56,10 +59,13 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
           onResult={(r) => { recordItem('explore', half, r); }} onNext={() => setPhase('own')} />}
         {phase === 'own' && <OwnFive skillId={skillId} onEnd={() => { playClear(); setPhase('done'); }} />}
         {phase === 'done' && (
-          <div className="max-w-xl mx-auto p-6 text-center space-y-5 pop">
-            <h2 className="text-3xl font-black text-content">「{skill.label}」の たんけん、おわり！</h2>
-            <p className="text-xl font-bold text-content">{praiseClear(true)}</p>
-            <button onClick={onExit} className="tap px-10 py-3 rounded-2xl text-xl font-black bg-brand text-on-brand shadow">スキルの 一覧へ</button>
+          <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
+            <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
+              <RoomIcon name={skill.module} size="lg" />
+              <h2 className="text-2xl sm:text-3xl font-black text-content leading-snug">「{skill.label}」の へや、<span className="inline-block">見おわったよ！</span></h2>
+              <p className="text-xl font-bold text-content">{praiseClear(true)}</p>
+              <button onClick={onExit} className="nm-primary min-h-[64px] px-10 text-xl font-black" data-accent={accent}>わざの 一覧へ</button>
+            </div>
           </div>
         )}
       </div>
@@ -77,27 +83,36 @@ export const ExploreScreen: React.FC<{ module?: string; onExit: () => void }> = 
   ];
   const shown = module ? mods.filter(([k]) => k === module) : mods;
   return (
-    <AppShell title="分野たんけん" subtitle="やってみたい スキルを えらぼう" onBack={onExit}>
+    <AppShell title="へやを めぐる" subtitle="気になる わざを えらぼう" onBack={onExit}>
       <div className="h-full overflow-y-auto p-4 md:p-6">
-        <div className="max-w-5xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-10 pb-16">
           {shown.map(([key, name, subj]) => (
-            <section key={key}>
-              <h2 className={`flex items-center gap-2 text-xl font-black mb-3 ${subj === 'sci' ? 'text-sci' : 'text-math'}`}><MapIcon size={22} /> {subj === 'sci' ? '理科' : '算数'}：{name}</h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <section key={key} className="space-y-4">
+              <div className={`flex items-center gap-3 sm:gap-5 ${module ? 'nm-panel p-5 sm:p-6' : ''}`}>
+                <RoomIcon name={key} size={module ? 'lg' : 'md'} />
+                <div className="min-w-0">
+                  <h2 className={`text-xl sm:text-2xl font-black ${subj === 'sci' ? 'text-sci' : 'text-math'}`}>{subj === 'sci' ? '理科' : '算数'}：{name}</h2>
+                  <p className="text-sm sm:text-base font-bold text-muted leading-snug"><RichText text={ROOM_HOOKS[key] ?? ''} /></p>
+                </div>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {SKILLS.filter((s) => s.module === key).map((s) => {
                   const m = mastery[s.id];
                   const ok = isMastered(m as never);
                   const streak = Math.min(m?.perfectStreak ?? 0, 5);
                   return (
-                    <button key={s.id} onClick={() => setSkill(s.id)} className={`tap text-left rounded-2xl border-2 p-4 min-h-[88px] bg-surface hover:shadow-md transition ${subj === 'sci' ? 'border-sci/30 hover:border-sci' : 'border-brand/25 hover:border-brand'}`}>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-black text-lg text-content">{s.label}</span>
-                        {ok && <Check className="text-emerald-600 shrink-0" />}
-                      </div>
-                      <div className="text-sm font-bold text-muted mt-1">{s.desc}</div>
-                      <div className="flex gap-1 mt-2" aria-label={`れんぞく ノーミス ${streak} / 5`}>
-                        {Array.from({ length: 5 }, (_, i) => <span key={i} className={`w-3.5 h-3.5 rounded-full ${i < streak ? (subj === 'sci' ? 'bg-sci' : 'bg-brand') : 'bg-surface-3'}`} />)}
-                      </div>
+                    <button key={s.id} onClick={() => setSkill(s.id)} className="nm-raised text-left whitespace-normal p-5 flex flex-col gap-2">
+                      <span className="flex items-start justify-between gap-2 w-full">
+                        <span className="font-black text-lg text-content leading-snug">{s.label}</span>
+                        {ok && <span className={`shrink-0 w-7 h-7 rounded-full inline-flex items-center justify-center text-white ${subj === 'sci' ? 'bg-sci' : 'bg-brand'}`} role="img" aria-label="できるように なった"><Check size={18} strokeWidth={3.5} /></span>}
+                      </span>
+                      <span className="block text-sm font-bold text-muted leading-relaxed">{s.desc}</span>
+                      <span className="mt-auto pt-1 flex items-center justify-between gap-2 w-full">
+                        <span className="flex gap-2" role="img" aria-label={`れんぞく ノーミス ${streak} / 5`}>
+                          {Array.from({ length: 5 }, (_, i) => <span key={i} className={`w-4 h-4 !rounded-full ${i < streak ? (subj === 'sci' ? 'bg-sci' : 'bg-brand') : 'nm-inset nm-sm !bg-surface-3'}`} />)}
+                        </span>
+                        <span className={`nm-raised nm-sm !rounded-full w-8 h-8 shrink-0 inline-flex items-center justify-center ${subj === 'sci' ? 'text-sci' : 'text-math'}`} aria-hidden><ChevronRight size={18} strokeWidth={3} /></span>
+                      </span>
                     </button>
                   );
                 })}
