@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "verify": "tsx scripts/verify-items.ts",
+    "verify": "tsx scripts/verify-items.ts && tsx scripts/verify-world.ts",
     "check": "npm run platform && npm run lint && npm run verify && npm run build",
     "platform": "learning-app-kit-platform check",
     "prebuild": "npm run platform",

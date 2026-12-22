@@ -12,7 +12,7 @@ export const Loading: React.FC<{ message?: string }> = ({ message = 'よみこ�
       {show && (
         <div className="nm-panel flex flex-col items-center gap-3 px-10 py-7">
           <div className="w-8 h-8 rounded-full border-4 border-line border-t-brand animate-spin motion-reduce:[animation-duration:2.4s]" aria-hidden />
-          <div className="text-lg font-black text-content">ひらめき びじゅつかん</div>
+          <div className="text-lg font-black text-content">TIMSS ワールドチャレンジ</div>
           <div className="text-sm font-bold text-muted">{message}</div>
         </div>
       )}

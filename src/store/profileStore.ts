@@ -1,4 +1,4 @@
-/** この端末の子どもの設定：いつ やる？・ずかん・見た知るカード（学級ポータルには送らない） */
+/** この端末の子どもの設定：いつ やる？・ずかん・見た知るカード・くらべる国（学級ポータルには送らない） */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -12,6 +12,9 @@ interface ProfileState {
   zukan: Record<string, number>;
   /** 知るカードを 見たスキル */
   knowSeen: string[];
+  /** 「せかいの 中の きみ」で くらべる国（content/world.ts の id）。えらぶまでは 無し（＝日本） */
+  worldCountry?: string;
+  setWorldCountry: (id: string) => void;
   setWhen: (w: WhenPlay[]) => void;
   addCard: (skillId: string) => boolean;
   markKnow: (skillId: string) => void;
@@ -24,6 +27,7 @@ export const useProfileStore = create<ProfileState>()(
       when: [],
       zukan: {},
       knowSeen: [],
+      setWorldCountry: (worldCountry) => set({ worldCountry }),
       setWhen: (when) => set({ when, onboarded: true }),
       addCard: (skillId) => {
         if (get().zukan[skillId]) return false;

@@ -3,6 +3,7 @@ import type { Item } from '../content/types';
 import { SKILL_BY_ID } from '../content/skills';
 import { useProgressStore, type ModuleId } from '../store/progressStore';
 import { useProfileStore } from '../store/profileStore';
+import { useAnswerStore } from '../store/answerStore';
 import { missLabel } from './missTypes';
 
 export interface ItemResult { correct: boolean; miss?: string; missAnswer?: string }
@@ -10,6 +11,7 @@ export interface ItemResult { correct: boolean; miss?: string; missAnswer?: stri
 /** 理科の問題に 初めて 正解したら、そのスキルの ずかんカードを 1まい 手に入れる。新しく 入ったら true */
 export function recordItem(moduleId: ModuleId, item: Item, r: ItemResult): boolean {
   const skill = SKILL_BY_ID[item.skillId];
+  useAnswerStore.getState().add({ s: item.skillId, l: item.level, g: item.cog, c: r.correct ? 1 : 0 });
   useProgressStore.getState().recordResult({
     moduleId,
     skillId: item.skillId,

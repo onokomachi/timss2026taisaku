@@ -1,4 +1,4 @@
-/** ホーム：きょうの5問（この週に やった日）／算数の へや・理科の へや／本番もぎ／とくべつな へや／コレクション */
+/** ホーム：きょうの5問（この週に やった日）／せかいの 中の きみ・きろく／算数の エリア・理科の エリア／本番もぎ／スペシャル エリア／コレクション */
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Settings as SettingsIcon, Play, Timer, Compass, BookMarked, Check, ChevronRight } from 'lucide-react';
@@ -9,6 +9,7 @@ import { GoalRing } from '../ui/GoalRing';
 import { RoomIcon } from '../ui/RoomIcon';
 import { RichText } from '../figures/RichText';
 import { ROOM_HOOKS } from '../../content/roomHooks';
+import { WorldCards } from '../home/WorldCards';
 import { MATH_MODULES, SCI_MODULES, SKILLS, SKILL_BY_ID } from '../../content/skills';
 import { useProgressStore } from '../../store/progressStore';
 import { useProfileStore, WHEN_LABEL } from '../../store/profileStore';
@@ -24,6 +25,8 @@ export interface HomeProps {
   onMock: () => void;
   onPsi: (k: 'ensoku' | 'mebae') => void;
   onZukan: () => void;
+  onWorld: () => void;
+  onRecord: () => void;
 }
 
 const DOW = ['月', '火', '水', '木', '金', '土', '日'];
@@ -35,7 +38,7 @@ function weekDays(): { key: string; dow: string; today: boolean }[] {
   return DOW.map((dow, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return { key: dayKey(d), dow, today: dayKey(d) === dayKey(now) }; });
 }
 
-export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, onZukan }) => {
+export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, onZukan, onWorld, onRecord }) => {
   const [showSettings, setShowSettings] = useState(false);
   const mastery = useProgressStore((s) => s.mastery);
   const review = useProgressStore((s) => s.review);
@@ -85,9 +88,9 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
     <div className="h-screen overflow-y-auto bg-bg">
       <header className="sticky top-0 z-20 glass-bar glass-top">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-2xl font-black text-content leading-tight">ひらめき びじゅつかん</h1>
-            <p className="text-xs sm:text-sm font-bold text-muted">TIMSS たいさく｜算数と 理科</p>
+          <div className="min-w-0 [word-break:keep-all]">
+            <h1 className="text-base min-[390px]:text-lg sm:text-2xl font-black text-content leading-tight">TIMSS <span className="whitespace-nowrap">ワールドチャレンジ</span></h1>
+            <p className="text-xs sm:text-sm font-bold text-muted">せかいの 4年生と いっしょに ちょうせん！</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <GoalRing />
@@ -140,14 +143,16 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
           </div>
         </section>
 
-        {floor('math', '算数の へや', MATH_MODULES)}
-        {floor('sci', '理科の へや', SCI_MODULES)}
+        <WorldCards onWorld={onWorld} onRecord={onRecord} />
+
+        {floor('math', '算数の エリア', MATH_MODULES)}
+        {floor('sci', '理科の エリア', SCI_MODULES)}
 
         <div className="flex justify-center">
-          <button onClick={() => onExplore()} className="nm-raised !rounded-full min-h-[56px] px-8 font-black text-content inline-flex items-center gap-2"><Compass size={20} /> ぜんぶの へやを 見る <ChevronRight size={20} /></button>
+          <button onClick={() => onExplore()} className="nm-raised !rounded-full min-h-[56px] px-8 font-black text-content inline-flex items-center gap-2"><Compass size={20} /> ぜんぶの エリアを 見る <ChevronRight size={20} /></button>
         </div>
 
-        {/* 本番もぎ・とくべつな へや・コレクション */}
+        {/* 本番もぎ・スペシャル エリア・コレクション */}
         <section className="grid gap-5 lg:grid-cols-3">
           <button onClick={onMock} className="nm-raised text-left whitespace-normal p-5 flex items-center gap-4">
             <RoomIcon icon={Timer} />
@@ -155,7 +160,7 @@ export const Home: React.FC<HomeProps> = ({ onToday, onExplore, onMock, onPsi, o
             {go}
           </button>
           <div className="nm-panel !rounded-[28px] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-brand" size={24} /> とくべつな へや</div>
+            <div className="flex items-center gap-2 text-xl font-black text-content"><Compass className="text-brand" size={24} /> スペシャル エリア</div>
             <div className="flex flex-col gap-3">
               <button onClick={() => onPsi('ensoku')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-math">算数：えんそくの けいかく{go}</button>
               <button onClick={() => onPsi('mebae')} className="nm-raised nm-sm !rounded-2xl min-h-[52px] px-4 py-2 flex items-center gap-2 text-left whitespace-normal font-black text-sci">理科：たねの めばえ 実験{go}</button>

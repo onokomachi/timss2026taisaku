@@ -15,8 +15,8 @@ export const Onboarding: React.FC = () => {
       <div className="max-w-xl mx-auto p-4 sm:p-5 space-y-4">
         <div className="text-center space-y-2 pt-4 sm:pt-8">
           <RoomIcon size="lg" />
-          <h1 className="text-2xl sm:text-3xl font-black text-content leading-snug">ひらめき びじゅつかん<span className="block sm:inline"> へ ようこそ</span></h1>
-          <p className="text-base sm:text-lg font-bold text-muted">算数と 理科の へやを めぐろう。</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-content leading-snug">TIMSS ワールドチャレンジ<span className="block sm:inline"> へ ようこそ</span></h1>
+          <p className="text-base sm:text-lg font-bold text-muted">せかいの 4年生と いっしょに ちょうせん！</p>
         </div>
         <div className="nm-panel p-5 space-y-3">
           <h2 className="text-2xl font-black text-content text-center">いつ やる？</h2>

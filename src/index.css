@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * 「ひらめき びじゅつかん」の見た目（白と青の ニューモーフィズム＋すりガラス。docs/UI-DESIGN.md）。
+ * 「TIMSS ワールドチャレンジ」の見た目（白と青の ニューモーフィズム＋すりガラス。docs/UI-DESIGN.md）。
  * 画面と板は同じ白い素材、光は左上。ふくらみ＝押せる／くぼみ＝入れ物・まだ／青の塗り＝いちばんのボタン・選んだもの／ガラス＝青い光や中身の上に うく板。
  * 共通ファイル（Keypad・AppShell・GoalRing など）が使う bg-surface / text-content / border-line などのトークンもここで定義する。
  * 問題文・図・解答欄（.q-sheet・.fig-sheet の中）だけは、前の色のまま。
