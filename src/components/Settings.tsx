@@ -21,7 +21,7 @@ export const Settings: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
-      className="fixed inset-0 z-[200] bg-slate-900/35 flex items-center justify-center p-4 overflow-y-auto">
+      className="fixed inset-0 z-[200] bg-slate-900/30 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
       <motion.div initial={{ scale: 0.97, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.97, y: 12 }} onClick={(e) => e.stopPropagation()}
         role="dialog" aria-modal="true" aria-label="せってい"
         style={{ background: 'linear-gradient(140deg, rgba(255,255,255,.94), rgba(240,245,253,.86))' }}
