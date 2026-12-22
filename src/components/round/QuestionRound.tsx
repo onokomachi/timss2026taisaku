@@ -61,28 +61,27 @@ export const QuestionRound: React.FC<Props> = ({ item, accent = 'math', hint, ki
       <QuestionBody item={item} resp={resp} setResp={setResp} reasonResp={reasonResp} setReason={setReasonResp} stage={stage} locked={!!res} reveal={!!res} accent={accent} hint={hint} kicker={kicker} />
 
       {res && (
-        <div role="status" aria-live="polite" className={`mt-6 rounded-3xl border-2 p-5 space-y-3 pop ${res.ok ? 'border-emerald-400 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
+        <div role="status" aria-live="polite" className={`nm-feedback mt-7 border-2 p-5 sm:p-6 space-y-3 pop ${res.ok ? 'border-emerald-400 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
           <div className="flex items-center gap-2 font-black text-xl text-content">
             {res.ok ? <CheckCircle2 className="text-emerald-600" /> : <Lightbulb className="text-amber-600" />}
             {res.ok ? 'せいかい！' : 'おしい！ いっしょに かくにんしよう'}
           </div>
           <p className="font-bold text-lg text-content">{res.praise}</p>
           {!res.ok && <p className="font-bold text-content">ただしい こたえ：<span className="font-black text-lg"><RichText text={correctText} /></span></p>}
-          {res.diag && !res.ok && <p className="font-bold text-content bg-surface rounded-2xl p-3 border border-line"><RichText text={res.diag.hint} /></p>}
+          {res.diag && !res.ok && <p className="font-bold text-content bg-white rounded-2xl p-3 border border-line"><RichText text={res.diag.hint} /></p>}
           <p className="text-content font-bold leading-relaxed"><RichText text={item.explain} /></p>
           {extra}
         </div>
       )}
 
-      <div className="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur border-t border-line p-3 z-30">
+      <div className="fixed bottom-0 inset-x-0 glass-bar glass-bottom p-3 z-30">
         <div className="max-w-6xl mx-auto flex items-center justify-end gap-3">
           {!res ? (
-            <button onClick={submit} disabled={!ready}
-              className={`tap px-10 py-3 rounded-2xl text-xl font-black shadow ${ready ? (accent === 'sci' ? 'bg-sci text-white' : 'bg-brand text-on-brand') : 'bg-surface-3 text-faint'}`}>
+            <button onClick={submit} disabled={!ready} data-accent={accent} className="nm-primary min-h-[60px] min-w-[200px] px-10 text-xl font-black">
               {label}
             </button>
           ) : (
-            <button onClick={onNext} className={`tap px-8 py-3 rounded-2xl text-xl font-black shadow inline-flex items-center gap-2 ${accent === 'sci' ? 'bg-sci text-white' : 'bg-brand text-on-brand'}`}>
+            <button onClick={onNext} data-accent={accent} className="nm-primary min-h-[60px] min-w-[200px] px-8 text-xl font-black inline-flex items-center justify-center gap-2">
               {nextLabel} <ArrowRight />
             </button>
           )}

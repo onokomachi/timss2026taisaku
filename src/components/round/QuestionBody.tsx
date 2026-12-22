@@ -33,7 +33,7 @@ export const QuestionBody: React.FC<Props> = ({ item, resp, setResp, reasonResp,
   const ansLocked = locked || stage === 'reason';
   const tone = accent === 'sci' ? 'border-sci/30 bg-sci-soft' : 'border-brand/20 bg-math-soft';
   return (
-    <div className={`gap-6 ${wide ? 'space-y-5' : 'lg:grid lg:grid-cols-2 lg:items-start space-y-5 lg:space-y-0'}`}>
+    <div className={`q-sheet gap-6 ${wide ? 'space-y-5' : 'lg:grid lg:grid-cols-2 lg:items-start space-y-5 lg:space-y-0'}`}>
       <div className="space-y-4">
         {kicker && <div className="text-sm font-black text-muted">{kicker}</div>}
         <div className={`rounded-3xl border-2 p-5 ${tone}`}>

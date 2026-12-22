@@ -10,6 +10,7 @@ import { playClear } from '../../lib/sound';
 import { useDue } from '../../lib/useDue';
 import { useProgressStore } from '../../store/progressStore';
 import { Run, type Step } from './Run';
+import { Art } from '../ui/Art';
 
 export const TodayScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
   const { serverDue } = useDue();
@@ -30,12 +31,15 @@ export const TodayScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
         {!done ? (
           <Run steps={steps} moduleId="today" endLabel="おわる" onItem={(_, ok) => setOk((n) => n + (ok ? 1 : 0))} onEnd={() => { playClear(); setDone(true); }} />
         ) : (
-          <div className="max-w-xl mx-auto p-6 text-center space-y-5 pop">
-            <PartyPopper size={64} className="mx-auto text-amber-500" />
+          <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
+            <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
+            <Art name="hero" eager className="w-full aspect-[14/9] max-h-[220px]" />
+            <span className="nm-icon !w-20 !h-20 mx-auto text-amber-700"><PartyPopper size={44} /></span>
             <h2 className="text-3xl font-black text-content">きょうの 5問、おわり！</h2>
             <p className="text-xl font-bold text-content">{praiseClear(okCount === steps.length)}</p>
             <p className="text-lg font-bold text-muted">せいかいした もんだい：{okCount} もん。まちがえた ところは、また あした 出てくるよ。</p>
-            <button onClick={onExit} className="tap px-10 py-3 rounded-2xl text-xl font-black bg-brand text-on-brand shadow">ホームへ</button>
+            <button onClick={onExit} className="nm-primary min-h-[64px] px-12 text-xl font-black">ホームへ</button>
+            </div>
           </div>
         )}
       </div>
