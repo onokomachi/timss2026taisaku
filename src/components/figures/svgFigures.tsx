@@ -15,6 +15,9 @@
  * fracbar    : n1, d1, n2, d2（2つめは省略できる）, la, lb（名前）
  */
 import React from 'react';
+import { HINT_FIGS } from './hintFigs';
+import { textPx, useFigWidth } from './fit';
+import { SCI_FIGS } from './sciFigs';
 
 type P = Record<string, number | string> | undefined;
 const n = (p: P, k: string, d = 0): number => (p && p[k] !== undefined ? Number(p[k]) : d);
@@ -33,29 +36,38 @@ const Svg: React.FC<{ w: number; h: number; children: React.ReactNode; label?: s
 const NumberLine: React.FC<{ p: P }> = ({ p }) => {
   const min = n(p, 'min'), max = n(p, 'max', 100), step = n(p, 'step', 10), sub = n(p, 'sub', 1);
   const pt = p && p.point !== undefined ? n(p, 'point') : null;
-  const x = (v: number) => 40 + ((v - min) / (max - min)) * 560;
+  // せまい 画面では viewBox を 入れ物の はばに 合わせ、目もりの 数は 段を ずらして ぜんぶ 出す
+  const { ref, narrow, W } = useFigWidth(640);
+  const x = (v: number) => 40 + ((v - min) / (max - min)) * (W - 80);
   const ticks: React.ReactNode[] = [];
   const unit = step / sub;
-  for (let v = min, i = 0; v <= max + 1e-9; v += unit, i++) {
+  const fs = narrow ? 14 : 16;
+  const gap = ((W - 80) * step) / (max - min);
+  const rows = narrow ? Math.min(3, Math.max(1, Math.ceil((textPx(max.toLocaleString('en-US'), fs) + 4) / gap))) : 1;
+  for (let v = min, i = 0, m = 0; v <= max + 1e-9; v += unit, i++) {
     const major = i % sub === 0;
+    const row = major ? m++ % rows : 0;
     ticks.push(
       <g key={i}>
         <line x1={x(v)} x2={x(v)} y1={60} y2={major ? 78 : 70} stroke={INK} strokeWidth={2} />
-        {major && !n(p, 'hideNum') && <text x={x(v)} y={100} textAnchor="middle" fontSize={16} {...TXT}>{v.toLocaleString('en-US')}</text>}
+        {major && !n(p, 'hideNum') && row > 0 && <line x1={x(v)} x2={x(v)} y1={78} y2={86 + (row - 1) * 20} stroke="#94a3b8" strokeWidth={1} />}
+        {major && !n(p, 'hideNum') && <text x={x(v)} y={100 + row * 20} textAnchor="middle" fontSize={fs} {...TXT}>{v.toLocaleString('en-US')}</text>}
       </g>,
     );
   }
   return (
-    <Svg w={640} h={118} label="数直線">
-      <line x1={30} x2={610} y1={60} y2={60} stroke={INK} strokeWidth={3} />
-      {ticks}
-      {pt !== null && (
-        <g>
-          <polygon points={`${x(pt)},58 ${x(pt) - 9},38 ${x(pt) + 9},38`} fill={BLUE} />
-          <text x={x(pt)} y={28} textAnchor="middle" fontSize={20} {...TXT} fill={BLUE}>{s(p, 'mark', 'ア')}</text>
-        </g>
-      )}
-    </Svg>
+    <div ref={ref} className="w-full">
+      <Svg w={W} h={118 + (rows - 1) * 20} label="数直線">
+        <line x1={30} x2={W - 30} y1={60} y2={60} stroke={INK} strokeWidth={3} />
+        {ticks}
+        {pt !== null && (
+          <g>
+            <polygon points={`${x(pt)},58 ${x(pt) - 9},38 ${x(pt) + 9},38`} fill={BLUE} />
+            <text x={x(pt)} y={28} textAnchor="middle" fontSize={20} {...TXT} fill={BLUE}>{s(p, 'mark', 'ア')}</text>
+          </g>
+        )}
+      </Svg>
+    </div>
   );
 };
 
@@ -90,22 +102,30 @@ const Angle: React.FC<{ p: P }> = ({ p }) => {
 const Angles: React.FC<{ p: P }> = ({ p }) => {
   const cnt = n(p, 'n', 2);
   const names = ['ア', 'イ', 'ウ', 'エ'];
+  // 名前の 字（20）が 12px を 下回る せまさの ときは 2つずつ 2段に ならべる
+  // 開いた 角（90度より 大きい）の 辺が 左に はみ出さないように、そのぶん 左を あける
+  const pad = Math.max(0, ...Array.from({ length: cnt }, (_, i) => -n(p, `l${i + 1}`, 90) * Math.cos((n(p, `d${i + 1}`, 60) * Math.PI) / 180) - 14));
+  const cell = 170 + pad;
+  const { ref, box } = useFigWidth(cell * cnt);
+  const per = cnt > 2 && box > 0 && box < cell * cnt * 0.6 ? 2 : cnt;
   return (
-    <Svg w={170 * cnt} h={170} label="角の大きさくらべ">
+    <div ref={ref} className="w-full">
+    <Svg w={cell * per} h={170 * Math.ceil(cnt / per)} label="角の大きさくらべ">
       {Array.from({ length: cnt }, (_, i) => {
         const deg = n(p, `d${i + 1}`, 60), L = n(p, `l${i + 1}`, 90);
-        const cx = 20 + i * 170, cy = 130;
+        const cx = 20 + pad + (i % per) * cell, cy = 130 + Math.floor(i / per) * 170;
         const rad = (deg * Math.PI) / 180;
         return (
           <g key={i}>
             <line x1={cx} y1={cy} x2={cx + L} y2={cy} stroke={INK} strokeWidth={3} strokeLinecap="round" />
             <line x1={cx} y1={cy} x2={cx + L * Math.cos(rad)} y2={cy - L * Math.sin(rad)} stroke={INK} strokeWidth={3} strokeLinecap="round" />
             {deg === 90 ? <path d={`M ${cx + 14} ${cy} L ${cx + 14} ${cy - 14} L ${cx} ${cy - 14}`} fill="none" stroke={BLUE} strokeWidth={2} /> : <path d={arcPath(cx, cy, 22, deg)} fill="none" stroke={BLUE} strokeWidth={2} />}
-            <text x={cx + 56} y={160} textAnchor="middle" fontSize={20} {...TXT}>{names[i]}</text>
+            <text x={cx + 56} y={cy + 30} textAnchor="middle" fontSize={20} {...TXT}>{names[i]}</text>
           </g>
         );
       })}
     </Svg>
+    </div>
   );
 };
 
@@ -286,9 +306,13 @@ const Scale: React.FC<{ p: P }> = ({ p }) => {
 };
 
 const RulerRead: React.FC<{ p: P }> = ({ p }) => {
-  const start = n(p, 'start'), len = n(p, 'len', 50), total = n(p, 'total', 120), k = 5;
-  const x0 = 20;
+  const start = n(p, 'start'), len = n(p, 'len', 50), full = n(p, 'total', 120);
+  // せまい 画面では 定規の 先の 使わない ところを 切って（目もりの 間を できるだけ 広く）、はばに 合わせる
+  const { ref, narrow, W } = useFigWidth(full * 5 + 40);
+  const total = narrow ? Math.min(full, (Math.ceil((start + len) / 10) + 1) * 10) : full;
+  const x0 = 20, k = narrow ? (W - 2 * x0) / total : 5;
   return (
+    <div ref={ref} className="w-full">
     <Svg w={total * k + 40} h={130} label="定規で はかった ようす">
       <rect x={x0 + start * k} y={10} width={len * k} height={28} rx={4} fill="#fde68a" stroke="#b45309" strokeWidth={2} />
       <polygon points={`${x0 + (start + len) * k},10 ${x0 + (start + len) * k + 18},24 ${x0 + (start + len) * k},38`} fill="#92400e" />
@@ -302,21 +326,27 @@ const RulerRead: React.FC<{ p: P }> = ({ p }) => {
           </g>
         );
       })}
-      <text x={x0 + total * k - 18} y={32} fontSize={14} {...TXT}>cm</text>
+      {narrow
+        ? <text x={x0 + total * k - 3} y={86} textAnchor="end" fontSize={14} {...TXT}>cm</text>
+        : <text x={x0 + total * k - 20} y={32} fontSize={16} {...TXT}>cm</text>}
     </Svg>
+    </div>
   );
 };
 
 const FracBar: React.FC<{ p: P }> = ({ p }) => {
   const bars = [[n(p, 'n1'), n(p, 'd1', 1), s(p, 'la', '')], ...(p && p.d2 !== undefined ? [[n(p, 'n2'), n(p, 'd2', 1), s(p, 'lb', '')]] : [])] as [number, number, string][];
-  const W = 360;
+  // 左の 余白は 名前の 長さに 合わせる。図ぜんたいの はばは 変えず（字が 小さくならないように）、ぼうを 短くする
+  const nameW = Math.max(0, ...bars.map(([, , lab]) => [...lab].reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 11 : 18), 0)));
+  const x0 = Math.min(160, Math.max(40, nameW + 14));
+  const W = 400 - x0;
   return (
-    <Svg w={W + 60} h={bars.length * 54 + 10} label="分数のぼう">
+    <Svg w={420} h={bars.length * 54 + 10} label="分数のぼう">
       {bars.map(([nn, d, lab], bi) => (
         <g key={bi}>
           {lab && <text x={4} y={bi * 54 + 36} fontSize={18} {...TXT}>{lab}</text>}
           {Array.from({ length: d }, (_, i) => (
-            <rect key={i} x={40 + (i * W) / d} y={bi * 54 + 12} width={W / d} height={36} fill={i < nn ? '#86efac' : '#fff'} stroke={INK} strokeWidth={2} />
+            <rect key={i} x={x0 + (i * W) / d} y={bi * 54 + 12} width={W / d} height={36} fill={i < nn ? '#86efac' : '#fff'} stroke={INK} strokeWidth={2} />
           ))}
         </g>
       ))}
@@ -327,4 +357,6 @@ const FracBar: React.FC<{ p: P }> = ({ p }) => {
 export const SVG_FIGS: Record<string, React.FC<{ p: P }>> = {
   numberline: NumberLine, angle: Angle, angles: Angles, lines: Lines, grid: Grid, cubes: Cubes,
   net: Net, symm: Symm, clock: Clock, scale: Scale, rulerRead: RulerRead, fracbar: FracBar,
+  ...HINT_FIGS,
+  ...SCI_FIGS,
 };

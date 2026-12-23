@@ -6,6 +6,7 @@ import type { Answer, Item, ReasonStep } from '../types';
 import type { Rng } from '../../lib/rng';
 import type { MissKey } from '../../lib/missTypes';
 import { validateItem } from '../validate';
+import { helpLeaks } from '../hint';
 
 export type Lv = 1 | 2 | 3;
 export type Draft = Omit<Item, 'id' | 'skillId' | 'level'>;
@@ -38,7 +39,7 @@ const TUNE: Record<string, { w?: number; scene?: string }> = {
   'gm-lines.sortang': { scene: '工作で つかう 板の 角を しらべます。' },
   'gm-lines.straight': { scene: '工作で、ゆかに 板を たてかけました。' },
   'gm-lines.rightcount': { scene: '色紙の 角を しらべます。' },
-  'gm-shapes.symlen': { scene: '鏡の まえに ものを おきました。' },
+  'gm-shapes.symlen': { scene: 'おり紙で もようを 作ります。' },
   'gm-shapes.point': { scene: 'おり紙を 半分に 折って、切りぬきました。' },
   'gm-shapes.rhombus': { scene: 'おり紙で ひし形を 作りました。' },
   'gm-shapes.axes': { scene: 'おり紙を 折って たしかめます。' },
@@ -46,11 +47,10 @@ const TUNE: Record<string, { w?: number; scene?: string }> = {
   'gm-shapes.quadsort': { scene: 'かべの もようの 形を しらべます。' },
   'gm-shapes.triangle': { scene: '形あてクイズです。' },
   'gm-solids.curved': { scene: 'つみ木の はこの 中から えらびます。' },
-  'gm-solids.netcount': { scene: 'おかしの はこを ひらいて 広げました。' },
   'gm-solids.net': { scene: 'さいころを 作る 工作です。' },
   'gm-solids.count': { scene: 'さいころの 形を しらべます。' },
   'gm-solids.sort': { scene: 'つみ木を 分ける ゲームです。' },
-  'gm-solids.name': { scene: '立体の 名前あてクイズです。' },
+  'gm-solids.name': { scene: '立体あてクイズです。' },
   'gm-solids.view': { scene: '立体を 上や 横から 見る ゲームです。' },
   'wn-addsub.add': { w: 0.5 }, 'wn-addsub.sub': { w: 0.5 }, 'wn-addsub.biggest': { w: 0.4 }, 'wn-addsub.multi': { w: 0.4 },
   'wn-muldiv.sort': { w: 0.4 }, 'wn-muldiv.divrem': { w: 0.5 },
@@ -89,6 +89,8 @@ export function makeGen(skillId: string, tpls: readonly Tpl[]): Gen {
       const item: Item = { ...d, id: '', skillId, level: lv };
       last = validateItem(item);
       if (last.length === 0) {
+        // ヒントに 答えが 出てしまう 数の ならびは 作りなおす。どうしても 消えない型は ヒントを 出さない（検査で 数える）
+        if (helpLeaks(item)) { if (k < 40) { st.retries++; continue; } delete item.help; }
         item.id = `${skillId}.${tpl.name}.${hash(item.stem + JSON.stringify(item.answer))}`;
         return item;
       }

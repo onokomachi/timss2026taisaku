@@ -11,7 +11,8 @@ export interface Stat { n: number; ok: number }
 /** これより 少ない問題数では 力の 長さを 出さない */
 export const MIN_STAT = 5;
 const rate = (s: Stat) => (s.n ? s.ok / s.n : 0);
-const tally = (list: readonly Answer1[]): Stat => ({ n: list.length, ok: list.reduce((a, x) => a + x.c, 0) });
+/** ヒントを 見て できた（△）は はんぶん */
+const tally = (list: readonly Answer1[]): Stat => ({ n: list.length, ok: list.reduce((a, x) => a + (x.h ? x.c / 2 : x.c), 0) });
 
 /** 10問 やると 何問 できるか（少ないときは null） */
 export const outOf10 = (s: Stat): number | null => (s.n < MIN_STAT ? null : Math.round(rate(s) * 10));

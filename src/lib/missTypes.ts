@@ -194,6 +194,8 @@ export const MISS = {
   'reason-miss': '理由のえらびまちがい',
   'ruler-slip': '定規のあて方のずれ',
   'clock-hands': '時計の長針と短針のとりちがえ',
+  // まちがいでは なく、ヒントを 見て 正解した しるし（△）
+  'hint-used': 'ヒントを見てできた',
   'other': 'その他',
 } as const;
 

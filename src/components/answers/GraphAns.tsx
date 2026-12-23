@@ -2,14 +2,20 @@
 import React, { useRef, useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import type { AnsProps } from './types';
+import { axisLabels, keepIn, useFigWidth } from '../figures/fit';
 
-const W = 640, H = 330, L = 58, R = 18, T = 30, B = 58;
+const L = 58, R = 18, T = 30;
 
 export const GraphAns: React.FC<AnsProps<'graph'>> = ({ a, r, set, locked }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ i: number; pid: number } | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  // せまい 画面では viewBox を 入れ物の はばに 合わせる（字が 12px を 下回らない・つまみも 大きく なる）
+  const { ref, narrow, W } = useFigWidth(640);
   const n = a.labels.length, slot = (W - L - R) / n, bw = Math.min(70, slot * 0.55);
+  const ax = axisLabels(a.labels, slot, narrow ? 13 : 16);
+  const fs = ax.fs;
+  const B = 58 + ax.extra, H = (narrow ? 300 : 330) + ax.extra;
   const y = (v: number) => T + (1 - v / a.max) * (H - T - B);
   const vals = r.vals;
   const setVal = (i: number, v: number) => {
@@ -28,12 +34,12 @@ export const GraphAns: React.FC<AnsProps<'graph'>> = ({ a, r, set, locked }) => 
   const editable = (i: number) => a.values[i] === null && !locked;
 
   return (
-    <div className="space-y-3">
+    <div ref={ref} className="space-y-3 w-full">
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="グラフ" className="block w-full max-w-[640px] mx-auto" style={{ touchAction: 'none' }}>
         {ticks.map((v, k) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#1e293b' : '#cbd5e1'} strokeWidth={v === 0 ? 2 : 1} />
-            {(ticks.length <= 16 || k % 2 === 0) && <text x={L - 8} y={y(v) + 5} textAnchor="end" fontSize={14} fontWeight={700} fill="#1e293b">{v}</text>}
+            {(ticks.length <= 16 || k % 2 === 0) && <text x={L - 8} y={y(v) + 5} textAnchor="end" fontSize={narrow ? 14 : 16} fontWeight={700} fill="#1e293b">{v}</text>}
           </g>
         ))}
         {a.labels.map((lab, i) => {
@@ -46,13 +52,15 @@ export const GraphAns: React.FC<AnsProps<'graph'>> = ({ a, r, set, locked }) => 
                   onPointerMove={(e) => { if (drag.current?.i === i && drag.current.pid === e.pointerId) setVal(i, fromPointer(e)); }}
                   onPointerUp={(e) => { if (drag.current?.pid === e.pointerId) drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
                   style={{ cursor: 'ns-resize', touchAction: 'none' }}>
-                  <circle cx={cx} cy={y(v)} r={26} fill="transparent" />
+                  <circle cx={cx} cy={y(v)} r={Math.min(26, slot / 2)} fill="transparent" />
                   <circle cx={cx} cy={y(v)} r={14} fill="#fff" stroke="#2563eb" strokeWidth={4} />
                   <path d={`M${cx - 5},${y(v) - 2} l5,-5 l5,5 M${cx - 5},${y(v) + 2} l5,5 l5,-5`} fill="none" stroke="#2563eb" strokeWidth={2} />
                 </g>
               )}
               {ed && <text x={cx} y={Math.max(T - 8, y(v) - 34)} textAnchor="middle" fontSize={18} fontWeight={900} fill="#2563eb">{v}</text>}
-              <text x={cx} y={H - B + 24} textAnchor="middle" fontSize={15} fontWeight={800} fill="#1e293b">{lab}</text>
+              <text textAnchor="middle" fontSize={fs} fontWeight={800} fill="#1e293b">
+                {ax.items[i]!.lines.map((l, j) => <tspan key={j} x={keepIn(cx, ax.items[i]!.lines, fs, W)} y={H - B + 32 + ax.items[i]!.dy + j * (fs + 4)}>{l}</tspan>)}
+              </text>
             </g>
           );
         })}

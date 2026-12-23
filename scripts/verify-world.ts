@@ -32,6 +32,13 @@ ok(targets(a, {}).map((p) => p.skillId)[0] === 'fd-fraction', 'ねらい');
 ok(!strengths(a, {}).some((p) => targets(a, {}).some((q) => q.skillId === p.skillId)), 'とくいと ねらいは かさならない');
 ok(growing(a)[0]?.module === 'pe' && growing(a).length === 1, 'のび');
 ok(outOf10(moduleStat(a, 'fd')) === null && outOf10(moduleStat(a, 'wn')) === 10, '5問より 少ないと 出さない');
+// ヒントを 見て できた（△）は はんぶん
+const half = (s: string, k: number): Answer1[] => mk(s, Array(k).fill(1)).map((x) => ({ ...x, h: 1 }));
+ok(moduleStat(half('wn-place', 6), 'wn').ok === 3 && outOf10(moduleStat(half('wn-place', 6), 'wn')) === 5, '△は 0.5');
+const mix = [...mk('wn-place', [1, 1, 0]), ...half('wn-place', 2)];
+ok(moduleStat(mix, 'wn').n === 5 && moduleStat(mix, 'wn').ok === 3, '○1・△0.5・まちがい0');
+ok(strengths(half('wn-place', 5), {}).length === 0, 'ヒントばかりの わざは とくいに しない');
+ok(targets(half('wn-place', 5), {})[0]?.skillId === 'wn-place', 'ヒントばかりの わざは ねらう');
 const w = weeks(a);
 ok(w.length === 6 && w.reduce((x, y) => x + y.stat.n, 0) === a.length, '週');
 

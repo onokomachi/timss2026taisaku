@@ -33,9 +33,9 @@ const OwnFive: React.FC<{ skillId: string; onEnd: () => void }> = ({ skillId, on
   return (
     <div>
       <AdaptiveBar index={ad.index} total={ad.total} leveledUp={ad.leveledUp} onClearLevelUp={ad.clearLevelUp} />
-      <QuestionRound key={n} item={item} accent={accent} kicker={`自分で ${n + 1} / 5`} nextLabel={n === 4 ? 'おわる' : 'つぎへ'}
+      <QuestionRound key={n} item={item} accent={accent} canHint kicker={`自分で ${n + 1} / 5`} nextLabel={n === 4 ? 'おわる' : 'つぎへ'}
         extra={gained ? <div className="rounded-2xl bg-sci-soft border-2 border-sci/40 p-3 font-black text-sci">コレクションに カードが 1まい 入ったよ！</div> : undefined}
-        onResult={(r) => { setGained(recordItem('explore', item, r)); ad.onResult(r.correct); }}
+        onResult={(r) => { setGained(recordItem('explore', item, r)); ad.onResult(r.correct && !r.helped); }}
         onNext={() => { if (n === 4) onEnd(); else { setN(n + 1); setGained(false); } }} />
     </div>
   );
@@ -55,7 +55,7 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
       <div className="h-full overflow-y-auto">
         {phase === 'card' && card && <KnowCardView card={card} accent={accent} onDone={() => { markKnow(skillId); setPhase(ex ? 'example' : 'half'); }} doneLabel="よんだ！ 見本へ" />}
         {phase === 'example' && ex && <ExampleView ex={ex} accent={accent} onDone={() => setPhase('half')} />}
-        {phase === 'half' && <QuestionRound item={half} accent={accent} hint={hint} kicker="半分 見本：いっしょに やってみよう" nextLabel="自分で 5問へ"
+        {phase === 'half' && <QuestionRound item={half} accent={accent} hint={hint} helpFree kicker="半分 見本：いっしょに やってみよう" nextLabel="自分で 5問へ"
           onResult={(r) => { recordItem('explore', half, r); }} onNext={() => setPhase('own')} />}
         {phase === 'own' && <OwnFive skillId={skillId} onEnd={() => { playClear(); setPhase('done'); }} />}
         {phase === 'done' && (

@@ -12,6 +12,7 @@ export interface Answer1 {
   /** 難しさ */ l: 1 | 2 | 3;
   /** 知る K・使う A・考える R */ g: Cog;
   /** できた 1・まだ 0 */ c: 0 | 1;
+  /** ヒントを 見て できた（△）。分析では はんぶん と 数える */ h?: 1;
 }
 /** 本番もぎ 1回・1教科ぶん */
 export interface MockRun { t: number; b: 'math' | 'sci'; items: Answer1[] }

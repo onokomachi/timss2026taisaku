@@ -49,7 +49,7 @@ export const Run: React.FC<{
   );
   const last = i === steps.length - 1;
   return (
-    <QuestionRound key={i} item={item} accent={accent} kicker={kicker} hint={step.hint} nextLabel={last ? endLabel : 'つぎへ'}
+    <QuestionRound key={i} item={item} accent={accent} kicker={kicker} hint={step.hint} canHint nextLabel={last ? endLabel : 'つぎへ'}
       extra={gained === item.id ? <div className="rounded-3xl bg-sci-soft border-2 border-sci/40 p-3 font-black text-sci flex items-center gap-2"><Sparkles size={20} /> コレクションに カードが 1まい 入ったよ！</div> : undefined}
       onResult={(r) => { const got = recordItem(moduleId, item, r); if (got) setGained(item.id); onItem?.(item, r.correct); }}
       onNext={() => { if (last) onEnd(); else { setI(i + 1); setCardSeen(false); setGained(null); } }} />

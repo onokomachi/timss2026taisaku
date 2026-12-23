@@ -41,6 +41,16 @@ function extraChecks(item: Item, tag: string, strictMiss: boolean) {
   }
 }
 
+/** 中身の約束（docs/CONTENT-CHECK.md 2章）：立体は 絵を見せる・習っていない言葉は 同じ文で 意味を言う・％と割合は 使わない・ヒントは 全部の型に 付ける */
+const WORDS: [RegExp, RegExp][] = [[/偶数/, /2で わりきれる/], [/奇数/, /2で わると 1 あまる/], [/線対称/, /折ると/], [/約数/, /わりきれる/]];
+function contentRules(item: Item) {
+  const text = [item.stem, item.explain, ...(item.reason?.choices ?? [])].join(' ');
+  if (item.skillId === 'gm-solids' && !item.figure) fail(`${item.id}: 立体の 問題に 絵が 無い`);
+  if (/％|割合/.test(text)) fail(`${item.id}: ％・割合（小5）を 使っている`);
+  for (const [w, mean] of WORDS) if (w.test(item.stem) && !mean.test(item.stem)) fail(`${item.id}: 「${w.source}」の 意味を 問題文で 言っていない`);
+  if (!item.help) fail(`${item.id}: ヒントが 無い`);
+}
+
 // ---------------- 算数 ----------------
 const kindCount: Record<string, number> = {};
 const figCount: Record<string, number> = {};
@@ -58,6 +68,7 @@ for (const s of mathSkills) {
       if (item.skillId !== s.id) fail(`${s.id}: skillId がちがう ${item.skillId}`);
       if (item.level !== lv) fail(`${s.id}: level がちがう`);
       if (i < 600) extraChecks(item, `${s.id} L${lv}`, true);
+      if (i < 600) contentRules(item);
       ids.add(item.id);
       kinds.add(item.answer.kind);
       total++; if (item.context) ctx++; cogs[item.cog]++;

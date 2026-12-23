@@ -2,6 +2,7 @@
 import React from 'react';
 import type { Figure } from '../../content/types';
 import { SVG_FIGS } from './svgFigures';
+import { axisLabels, keepIn, textPx, useFigWidth } from './fit';
 import { RichText } from './RichText';
 
 const INK = '#1e293b';
@@ -10,15 +11,38 @@ const PALETTE = ['#2563eb', '#f59e0b', '#16a34a', '#dc2626', '#7c3aed', '#0891b2
 
 const Title: React.FC<{ t?: string }> = ({ t }) => (t ? <div className="text-center font-black text-content text-base mb-1">{t}</div> : null);
 
+/** 横の じくの 名前（せまい ときは 1つおきに 下げる・折り返す） */
+const XLabels: React.FC<{ labels: string[]; items: { dy: number; lines: string[] }[]; x: (i: number) => number; y: number; fs: number; W: number }> = ({ labels, items, x, y, fs, W }) => (
+  <>
+    {items.map((it, i) => (
+      <text key={labels[i]! + i} textAnchor="middle" fontSize={fs} fontWeight={800} fill={INK}>
+        {it.lines.map((l, j) => <tspan key={j} x={keepIn(x(i), it.lines, fs, W)} y={y + it.dy + j * (fs + 4)}>{l}</tspan>)}
+      </text>
+    ))}
+  </>
+);
+
+/** グラフの 大きさ。広い 画面は いつもの 560×290、せまい 画面は 入れ物の はばに 合わせる */
+function useChart(labels: string[], unit: string | undefined, wideR: number) {
+  const { ref, narrow, W } = useFigWidth(560);
+  const fs = narrow ? 13 : 15;
+  const L = Math.max(narrow ? 46 : 54, unit ? textPx(`（${unit}）`, 14) + 12 : 0);
+  const R = narrow ? 8 : wideR;
+  const slot = (W - L - R) / labels.length;
+  const ax = axisLabels(labels, slot, fs);
+  const T = 24, B = 54 + ax.extra, H = (narrow ? 260 : 290) + ax.extra;
+  return { ref, W, H, L, R, T, B, fs: ax.fs, slot, items: ax.items, x: (i: number) => L + (i + 0.5) * slot };
+}
+
 function Bars({ f }: { f: Extract<Figure, { type: 'bars' }> }) {
-  const W = 560, H = 290, L = 54, R = 16, T = 24, B = 54;
-  const n = f.labels.length, bw = Math.min(64, ((W - L - R) / n) * 0.6);
+  const { ref, W, H, L, R, T, B, fs, slot, items, x } = useChart(f.labels, f.unit, 16);
+  const bw = Math.min(64, slot * 0.6);
   const y = (v: number) => T + (1 - v / f.max) * (H - T - B);
   const ticks: number[] = [];
   for (let v = 0; v <= f.max + 1e-9; v += f.step) ticks.push(v);
   const labelEvery = ticks.length > 14 ? 2 : 1;
   return (
-    <div>
+    <div ref={ref} className="w-full">
       <Title t={f.title} />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${f.title ?? ''}棒グラフ`} className="mx-auto block max-w-full" style={{ width: W, height: 'auto' }}>
         {ticks.map((v, i) => (
@@ -27,29 +51,21 @@ function Bars({ f }: { f: Extract<Figure, { type: 'bars' }> }) {
             {i % labelEvery === 0 && <text x={L - 8} y={y(v) + 5} textAnchor="end" fontSize={14} fontWeight={700} fill={INK}>{v}</text>}
           </g>
         ))}
-        {f.unit && <text x={L - 8} y={T - 8} textAnchor="end" fontSize={13} fontWeight={700} fill="#526277">（{f.unit}）</text>}
-        {f.labels.map((lab, i) => {
-          const cx = L + ((i + 0.5) * (W - L - R)) / n;
-          return (
-            <g key={lab + i}>
-              <rect x={cx - bw / 2} y={y(f.values[i]!)} width={bw} height={Math.max(0, y(0) - y(f.values[i]!))} fill={BLUE} rx={3} />
-              <text x={cx} y={H - B + 22} textAnchor="middle" fontSize={15} fontWeight={800} fill={INK}>{lab}</text>
-            </g>
-          );
-        })}
+        {f.unit && <text x={L - 8} y={T - 8} textAnchor="end" fontSize={14} fontWeight={700} fill="#526277">（{f.unit}）</text>}
+        {f.labels.map((lab, i) => <rect key={lab + i} x={x(i) - bw / 2} y={y(f.values[i]!)} width={bw} height={Math.max(0, y(0) - y(f.values[i]!))} fill={BLUE} rx={3} />)}
+        <XLabels labels={f.labels} items={items} x={x} y={H - B + 22} fs={fs} W={W} />
       </svg>
     </div>
   );
 }
 
 function Line({ f }: { f: Extract<Figure, { type: 'line' }> }) {
-  const W = 560, H = 290, L = 54, R = 24, T = 24, B = 54, n = f.labels.length;
-  const x = (i: number) => L + ((i + 0.5) * (W - L - R)) / n;
+  const { ref, W, H, L, R, T, B, fs, items, x } = useChart(f.labels, f.unit, 24);
   const y = (v: number) => T + (1 - v / f.max) * (H - T - B);
   const ticks: number[] = [];
   for (let v = 0; v <= f.max + 1e-9; v += f.step) ticks.push(v);
   return (
-    <div>
+    <div ref={ref} className="w-full">
       <Title t={f.title} />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${f.title ?? ''}折れ線グラフ`} className="mx-auto block max-w-full" style={{ width: W, height: 'auto' }}>
         {ticks.map((v, i) => (
@@ -58,10 +74,10 @@ function Line({ f }: { f: Extract<Figure, { type: 'line' }> }) {
             {(ticks.length <= 14 || i % 2 === 0) && <text x={L - 8} y={y(v) + 5} textAnchor="end" fontSize={14} fontWeight={700} fill={INK}>{v}</text>}
           </g>
         ))}
-        {f.unit && <text x={L - 8} y={T - 8} textAnchor="end" fontSize={13} fontWeight={700} fill="#526277">（{f.unit}）</text>}
+        {f.unit && <text x={L - 8} y={T - 8} textAnchor="end" fontSize={14} fontWeight={700} fill="#526277">（{f.unit}）</text>}
         <polyline points={f.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={BLUE} strokeWidth={3} strokeLinejoin="round" />
         {f.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={5} fill={BLUE} stroke="#fff" strokeWidth={2} />)}
-        {f.labels.map((lab, i) => <text key={lab} x={x(i)} y={H - B + 22} textAnchor="middle" fontSize={15} fontWeight={800} fill={INK}>{lab}</text>)}
+        <XLabels labels={f.labels} items={items} x={x} y={H - B + 22} fs={fs} W={W} />
       </svg>
     </div>
   );
@@ -87,9 +103,14 @@ function Pie({ f }: { f: Extract<Figure, { type: 'pie' }> }) {
           {paths.map(({ p, i, lx, ly }) => (
             <g key={i}>
               <path d={p} fill={PALETTE[i % PALETTE.length]} stroke="#fff" strokeWidth={3} />
-              <text x={lx} y={ly + 5} textAnchor="middle" fontSize={15} fontWeight={900} fill="#fff">{f.values[i]}{pct ? '%' : ''}</text>
+              {pct && <text x={lx} y={ly + 5} textAnchor="middle" fontSize={15} fontWeight={900} fill="#fff">{f.values[i]}%</text>}
             </g>
           ))}
+          {/* ％を つかわない 円グラフ（合計 8）：まるを 8つに 分ける しるし */}
+          {total === 8 && Array.from({ length: 8 }, (_, i) => {
+            const t = (i * Math.PI) / 4;
+            return <line key={i} x1={C + (R + 3) * Math.cos(t)} y1={C + (R + 3) * Math.sin(t)} x2={C + (R + 12) * Math.cos(t)} y2={C + (R + 12) * Math.sin(t)} stroke="#475569" strokeWidth={2.5} strokeLinecap="round" />;
+          })}
         </svg>
         <ul className="space-y-1">
           {f.labels.map((l, i) => (
@@ -138,11 +159,11 @@ function Table({ f }: { f: Extract<Figure, { type: 'table' }> }) {
     <div className="overflow-x-auto">
       <table className="mx-auto border-collapse text-center">
         <thead>
-          <tr>{f.head.map((h, i) => <th key={i} className="border border-line bg-surface-3 px-3 py-2 text-sm font-black text-content whitespace-nowrap"><RichText text={h} /></th>)}</tr>
+          <tr>{f.head.map((h, i) => <th key={i} className="border border-line bg-surface-3 px-1 sm:px-3 py-2 text-xs sm:text-sm tracking-tighter sm:tracking-normal font-black text-content whitespace-nowrap"><RichText text={h} /></th>)}</tr>
         </thead>
         <tbody>
           {f.rows.map((row, ri) => (
-            <tr key={ri}>{row.map((c, ci) => <td key={ci} className={`border border-line px-3 py-2 text-base ${ci === 0 ? 'bg-surface-2 font-black' : 'font-bold'} text-content whitespace-nowrap`}><RichText text={String(c)} /></td>)}</tr>
+            <tr key={ri}>{row.map((c, ci) => <td key={ci} className={`border border-line px-1 sm:px-3 py-2 text-base ${ci === 0 ? 'bg-surface-2 font-black' : 'font-bold'} text-content whitespace-nowrap`}><RichText text={String(c)} /></td>)}</tr>
           ))}
         </tbody>
       </table>

@@ -29,7 +29,8 @@ function daysThisWeek(days: string[]): number {
 /** 多かった まちがいの型（2回以上・上位3） */
 function topMisses(types: (string | undefined)[]): string[] {
   const count = new Map<string, number>();
-  for (const t of types) if (t && missLabel(t) !== missLabel('other')) count.set(missLabel(t), (count.get(missLabel(t)) ?? 0) + 1);
+  // 「ヒントを見てできた」は まちがいでは ないので 数えない
+  for (const t of types) if (t && missLabel(t) !== missLabel('other') && missLabel(t) !== missLabel('hint-used')) count.set(missLabel(t), (count.get(missLabel(t)) ?? 0) + 1);
   return [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
 }
 
