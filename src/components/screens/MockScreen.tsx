@@ -32,6 +32,8 @@ export const MockScreen: React.FC<{ onExit: () => void; onWorld: (subject: 'math
   const [resps, setResps] = useState<Resp[]>([]);
   const [reasons, setReasons] = useState<(number | null)[]>([]);
   const [flags, setFlags] = useState<boolean[]>([]);
+  /** 答えの 欄を 動かした 問題。ならべかえ・グラフは はじめから 形が あるので、これで 「こたえた」を 見分ける */
+  const [touched, setTouched] = useState<boolean[]>([]);
   const [left, setLeft] = useState(0);
   const [hideClock, setHideClock] = useState(false);
   const [okList, setOk] = useState<boolean[]>([]);
@@ -46,11 +48,15 @@ export const MockScreen: React.FC<{ onExit: () => void; onWorld: (subject: 'math
     ];
     setMode(m); setQs(list);
     setResps(list.map((q) => emptyResp(q.item.answer)));
-    setReasons(list.map(() => null)); setFlags(list.map(() => false));
+    setReasons(list.map(() => null)); setFlags(list.map(() => false)); setTouched(list.map(() => false));
     setLeft(m === 'both' ? 36 * 60 : 18 * 60); setCur(0); setPhase('test'); recorded.current = false;
   };
 
-  const answered = (i: number) => hasAnswer(qs[i]!.item.answer, resps[i]!) && (!qs[i]!.item.reason || reasons[i] !== null);
+  const answered = (i: number) => {
+    const { answer, reason } = qs[i]!.item;
+    if ((answer.kind === 'order' || answer.kind === 'graph') && !touched[i]) return false;
+    return hasAnswer(answer, resps[i]!) && (!reason || reasons[i] !== null);
+  };
 
   const finish = () => {
     const oks = qs.map((q, i) => judge(q.item.answer, resps[i]!) && (!q.item.reason || reasons[i] === q.item.reason.correct));
@@ -212,7 +218,10 @@ export const MockScreen: React.FC<{ onExit: () => void; onWorld: (subject: 'math
   // ---------------- テスト中 ----------------
   const q = qs[cur]!;
   const lastQ = cur === qs.length - 1;
-  const setResp = (r: Resp) => setResps((a) => a.map((x, i) => (i === cur ? r : x)));
+  const setResp = (r: Resp) => {
+    setResps((a) => a.map((x, i) => (i === cur ? r : x)));
+    setTouched((a) => a.map((x, i) => x || i === cur));
+  };
   const setReason = (k: number) => setReasons((a) => a.map((x, i) => (i === cur ? k : x)));
   return (
     <AppShell title={`${blockLabel(q.block)}  ${cur + 1} / ${qs.length}`} subtitle="こたえが 正しいかは あとで わかるよ" onBack={leave}>
