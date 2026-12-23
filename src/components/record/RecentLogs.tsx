@@ -1,15 +1,16 @@
 /** さいきんの きろく：新しい順に 20件。本番もぎは 押すと わざごとの できた／ふりかえる が 開く（％・点数は 出さない） */
 import React, { useState } from 'react';
-import { Check, ChevronDown, Flag, Pause, RotateCw } from 'lucide-react';
+import { Check, ChevronDown, Flag, Pause, RotateCw, Triangle } from 'lucide-react';
 import { SKILL_BY_ID } from '../../content/skills';
 import type { ResultRecord } from '../../store/progressStore';
 
 const when = (ts: number) => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-/** できた／まだ の 印（色・形・字の 3つで） */
+/** できた／ヒントで できた（△）／まだ の 印（色・形・字の 3つで） */
 const Mark: React.FC<{ log: ResultRecord }> = ({ log }) => {
   const set = log.moduleId.startsWith('mock-') || log.moduleId.startsWith('psi-');
   const [Icon, text, cls] = log.abandoned ? [Pause, 'とちゅうまで', 'bg-white text-muted']
+    : log.helped ? [Triangle, 'ヒントで できた', 'bg-blue-100 text-blue-900']
     : log.correct ? [Check, set ? 'ぜんぶ できた' : 'できた', 'bg-emerald-100 text-emerald-800']
       // まとめの回（本番もぎ・とくべつ）は 1問 まちがえただけでも correct=false。「まだ」とは 書かない
       : set ? [Flag, 'さいごまで やった', 'bg-white text-content']

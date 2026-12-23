@@ -6,20 +6,25 @@ import { useProfileStore } from '../store/profileStore';
 import { useAnswerStore } from '../store/answerStore';
 import { missLabel } from './missTypes';
 
-export interface ItemResult { correct: boolean; miss?: string; missAnswer?: string }
+export interface ItemResult { correct: boolean; miss?: string; missAnswer?: string; /** ヒントを 見て 正解した（△） */ helped?: boolean }
 
 /** 理科の問題に 初めて 正解したら、そのスキルの ずかんカードを 1まい 手に入れる。新しく 入ったら true */
 export function recordItem(moduleId: ModuleId, item: Item, r: ItemResult): boolean {
   const skill = SKILL_BY_ID[item.skillId];
-  useAnswerStore.getState().add({ s: item.skillId, l: item.level, g: item.cog, c: r.correct ? 1 : 0 });
+  // △：端末では「はんぶん」。ポータルへは「1回で 助けなしに できた」では ないので correct:false で 送る（送る 形は 同じ）
+  const helped = r.correct && !!r.helped;
+  const alone = r.correct && !helped;
+  useAnswerStore.getState().add({ s: item.skillId, l: item.level, g: item.cog, c: r.correct ? 1 : 0, ...(helped ? { h: 1 as const } : {}) });
   useProgressStore.getState().recordResult({
     moduleId,
     skillId: item.skillId,
     label: skill?.label ?? item.skillId,
-    correct: r.correct,
-    mistakes: r.correct ? 0 : 1,
-    ...(r.miss ? { missType: missLabel(r.miss) } : {}),
-    ...(r.missAnswer ? { missAnswer: r.missAnswer } : {}),
+    correct: alone,
+    mistakes: alone ? 0 : 1,
+    ...(helped ? { missType: missLabel('hint-used'), helped: true } : {
+      ...(r.miss ? { missType: missLabel(r.miss) } : {}),
+      ...(r.missAnswer ? { missAnswer: r.missAnswer } : {}),
+    }),
   });
   if (r.correct && skill?.subject === 'sci') return useProfileStore.getState().addCard(item.skillId);
   return false;

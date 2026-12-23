@@ -22,6 +22,8 @@ export interface ResultRecord {
   /** 最初のまちがいの型（missTypes.ts の名前） */
   missType?: string;
   missAnswer?: string;
+  /** ヒントを 見て 正解した（△）。この端末だけの 印（correct は false。ポータルへは 送らない） */
+  helped?: boolean;
   abandoned?: boolean;
   /** 本番もぎ・たんけん課題：どのスキルが ○ か × か（数字・答えは入れない） */
   detail?: { items: { s: string; c: 0 | 1 }[] };
@@ -70,7 +72,8 @@ export const useProgressStore = create<ProgressState>()(
             [rec.skillId]: {
               attempts: prev.attempts + 1,
               corrects: prev.corrects + (rec.correct ? 1 : 0),
-              perfectStreak: rec.correct ? Math.min((prev.perfectStreak ?? 0) + 1, 5) : 0,
+              // △は れんぞくノーミスを ふやさないし、0にも もどさない。復習は まちがいと 同じ（あした もう一度）
+              perfectStreak: rec.correct ? Math.min((prev.perfectStreak ?? 0) + 1, 5) : rec.helped ? prev.perfectStreak ?? 0 : 0,
             },
           };
           // 本番もぎ・たんけん課題は「復習で戻る先」にならない
@@ -85,7 +88,7 @@ export const useProgressStore = create<ProgressState>()(
       getMasteryStreak: (skillId) => Math.min((get().mastery[skillId]?.perfectStreak ?? 0) / 5, 1),
       getTodayCount: () => {
         const t = todayKey();
-        return get().logs.filter((l) => dayOf(l.ts) === t && l.correct && !isRecordOnly(l.moduleId)).length;
+        return get().logs.filter((l) => dayOf(l.ts) === t && (l.correct || l.helped) && !isRecordOnly(l.moduleId)).length;
       },
       setDailyGoal: (n) => set({ dailyGoal: n }),
       reset: () => set({ logs: [], mastery: {}, review: {}, days: [] }),

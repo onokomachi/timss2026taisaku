@@ -14,6 +14,8 @@
   練習の問題は **1問1回**（まちがえても答えと解説を見せて次へ）。図は `Figure` の `svg`（`content/figNames.ts` の name → `components/figures/svgFigures.tsx`）。
 - **モード**：きょうの5問（わすれかけ2＋まだ2＋新しい1・算数と理科をまぜる）／分野たんけん（カード→見本→半分見本→自分で5問・`useAdaptive`）／本番もぎ（18分・36分。とちゅうで正誤を出さない・旗・見直し・時計はかくせる）／たんけん課題（PSI 2つ）／ずかん（理科カード。初めて正解で1枚）。
   画面は `src/components/screens/`、1問の画面は `components/round/`（`QuestionRound`＝こたえる→（理由）→解説）。
+- **中身の約束の正本は `docs/CONTENT-CHECK.md`**：形・立体・回路・てこは必ず絵で見せる（名前の暗記は聞かない）／習っていない言葉は同じ文で意味を言う／小5以上の計算（％・通分）を使わない／正解は1つ。`verify` が一部を見る。日本の小4でまだ習わない問題の札は `src/content/ahead.ts`。
+- **図のヒントの正本は `docs/HINT-DESIGN.md`**：算数の全型に `help`（`content/hint.ts`。答えは書かない＝`helpLeaks` が作りなおす）。練習だけに出し、見て正解すると △（端末では0.5問・連続は切らない・翌日もう一度。ポータルへは `correct:false`・まちがいの型「ヒントを見てできた」）。本番もぎ・たんけん課題には出さない。図は `components/figures/hintFigs.tsx`・`sciFigs.tsx`。
 - **記録**：練習の問題は `recordResult`（moduleId `today`・`explore`、skillId＝その問題のスキルID）。本番もぎは `mock-math`・`mock-sci`、たんけん課題は `psi-ensoku`・`psi-mebae`（`lib/record.ts` の `recordSet`。復習のスケジュールには入れない）。
   送り方は手本の算数アプリと同じ（`services/progressRepository.ts` の `createSyncedStorage`）。**答えの値・問題の数字は送らない。**
 - **まちがいの型の名前は `src/lib/missTypes.ts` の `MISS`（PRISM が数える）。** diagnose の `miss` はここに集める。キーは英字ハイフン、表に出す名前は日本語（`missLabel`）。足すだけ（名前を変えない）。
