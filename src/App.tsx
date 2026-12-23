@@ -22,11 +22,16 @@ const loadExplore = () => import('./components/screens/ExploreScreen').then((m) 
 const loadMock = () => import('./components/screens/MockScreen').then((m) => m.MockScreen);
 const loadPsi = () => import('./components/screens/PsiScreen').then((m) => m.PsiScreen);
 const loadZukan = () => import('./components/screens/ZukanScreen').then((m) => m.ZukanScreen);
+const loadWorld = () => import('./components/screens/WorldScreen').then((m) => m.WorldScreen);
+const loadRecord = () => import('./components/screens/RecordScreen').then((m) => m.RecordScreen);
 const TodayLazy = withContent(async () => TodayScreen);
 const ExploreLazy = withContent(loadExplore);
 const MockLazy = withContent(loadMock);
 const PsiLazy = lazy(() => loadPsi().then((c) => ({ default: c })));
 const ZukanLazy = withContent(loadZukan);
+// せかいの 中の きみ・きろく は 問題データを つかわない
+const WorldLazy = lazy(() => loadWorld().then((c) => ({ default: c })));
+const RecordLazy = lazy(() => loadRecord().then((c) => ({ default: c })));
 
 /** ひまな ときに あとの画面を 先に 読んでおく（ホームの表示は またない） */
 function useIdlePrefetch(enabled: boolean) {
@@ -34,7 +39,7 @@ function useIdlePrefetch(enabled: boolean) {
     if (!enabled) return;
     const idle = (fn: () => void, ms: number) => window.setTimeout(() => ('requestIdleCallback' in window ? (window as unknown as { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(fn) : fn()), ms);
     const t1 = idle(() => { void loadContent().catch(() => {}); }, 300);
-    const t2 = idle(() => { for (const l of [loadExplore, loadMock, loadPsi, loadZukan]) void l().catch(() => {}); }, 2500);
+    const t2 = idle(() => { for (const l of [loadExplore, loadMock, loadPsi, loadZukan, loadWorld, loadRecord]) void l().catch(() => {}); }, 2500);
     return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
   }, [enabled]);
 }
@@ -45,7 +50,9 @@ type View =
   | { kind: 'EXPLORE'; module?: string }
   | { kind: 'TEST' }
   | { kind: 'PSI'; id: 'ensoku' | 'mebae' }
-  | { kind: 'ZUKAN' };
+  | { kind: 'ZUKAN' }
+  | { kind: 'WORLD'; subject?: 'math' | 'sci' }
+  | { kind: 'RECORD' };
 
 /** 体験版の 鍵の 名前（kit の mathTrialKey）：練習＝MODULE、本番もぎ＝TEST */
 const trialKind = (v: View) => (v.kind === 'TODAY' || v.kind === 'EXPLORE' || v.kind === 'PSI' ? 'MODULE' : v.kind);
@@ -64,16 +71,18 @@ export default function App() {
   return (
     <div className="w-full h-screen overflow-hidden bg-bg">
       {view.kind === 'HUB' && (
-        <Home onToday={() => setView({ kind: 'TODAY' })} onExplore={(module) => setView({ kind: 'EXPLORE', module })} onMock={() => setView({ kind: 'TEST' })} onPsi={(id) => setView({ kind: 'PSI', id })} onZukan={() => setView({ kind: 'ZUKAN' })} />
+        <Home onToday={() => setView({ kind: 'TODAY' })} onExplore={(module) => setView({ kind: 'EXPLORE', module })} onMock={() => setView({ kind: 'TEST' })} onPsi={(id) => setView({ kind: 'PSI', id })} onZukan={() => setView({ kind: 'ZUKAN' })} onWorld={() => setView({ kind: 'WORLD' })} onRecord={() => setView({ kind: 'RECORD' })} />
       )}
       {view.kind !== 'HUB' && (
         <LoadErrorBoundary onBack={goHub}>
           <Suspense fallback={<Loading />}>
             {view.kind === 'TODAY' && <TodayLazy onExit={goHub} />}
             {view.kind === 'EXPLORE' && <ExploreLazy module={view.module} onExit={goHub} />}
-            {view.kind === 'TEST' && <MockLazy onExit={goHub} />}
+            {view.kind === 'TEST' && <MockLazy onExit={goHub} onWorld={(subject) => setView({ kind: 'WORLD', subject })} />}
             {view.kind === 'PSI' && <PsiLazy kind={view.id} onExit={goHub} />}
             {view.kind === 'ZUKAN' && <ZukanLazy onExit={goHub} />}
+            {view.kind === 'WORLD' && <WorldLazy initialSubject={view.subject} onExit={goHub} onExplore={(module) => setView({ kind: 'EXPLORE', module })} onMock={() => setView({ kind: 'TEST' })} onToday={() => setView({ kind: 'TODAY' })} />}
+            {view.kind === 'RECORD' && <RecordLazy onExit={goHub} onExplore={(module) => setView({ kind: 'EXPLORE', module })} onToday={() => setView({ kind: 'TODAY' })} />}
           </Suspense>
         </LoadErrorBoundary>
       )}

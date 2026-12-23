@@ -1,4 +1,4 @@
-/** とくべつな へや（PSI の課題）：えんそくの けいかく（算数）／たねの めばえ 実験（理科） */
+/** スペシャル エリア（PSI の課題）：えんそくの けいかく（算数）／たねの めばえ 実験（理科） */
 import React, { useMemo, useState } from 'react';
 import { FlaskConical, Play, Check, RotateCcw, Compass } from 'lucide-react';
 import { AppShell } from '../shared/AppShell';
@@ -87,12 +87,12 @@ export const PsiScreen: React.FC<{ kind: 'ensoku' | 'mebae'; onExit: () => void 
   const next = (final?: { s: string; c: boolean }[]) => { if (i === task.steps.length - 1) finish(final ?? res); else setI(i + 1); };
 
   return (
-    <AppShell title={task.title} subtitle="とくべつな へや" onBack={leave}>
+    <AppShell title={task.title} subtitle="スペシャル エリア" onBack={leave}>
       <div className="h-full overflow-y-auto">
         {!started && (
           <div className="max-w-2xl mx-auto p-6 space-y-5">
             <div className="nm-panel p-5 sm:p-7 space-y-4">
-              <div className={`nm-tag font-black text-sm ${accent === 'sci' ? 'text-sci' : 'text-math'}`}><Compass size={18} /> とくべつな へや</div>
+              <div className={`nm-tag font-black text-sm ${accent === 'sci' ? 'text-sci' : 'text-math'}`}><Compass size={18} /> スペシャル エリア</div>
               <h2 className="text-3xl font-black text-content">{task.title}</h2>
               <p className="text-lg font-bold text-content leading-relaxed"><RichText text={task.intro} /></p>
             </div>

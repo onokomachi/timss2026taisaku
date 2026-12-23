@@ -4,7 +4,7 @@ import type { KnowCard } from '../../content/types';
 import { FigureView } from '../figures/FigureView';
 import { RichText } from '../figures/RichText';
 
-/** 知るカード：読んだら 必ず 1問 こたえる（未習スキルの入口・へやを めぐる はじめ） */
+/** 知るカード：読んだら 必ず 1問 こたえる（未習スキルの入口・エリアを めぐる はじめ） */
 export const KnowCardView: React.FC<{ card: KnowCard; accent: 'math' | 'sci'; onDone: () => void; doneLabel?: string }> = ({ card, accent, onDone, doneLabel = 'よんだ！ もんだいへ' }) => (
   <div className="max-w-3xl mx-auto w-full p-4 md:p-6 pb-32 md:pb-32">
     <div className="nm-panel p-5 sm:p-7 space-y-4">

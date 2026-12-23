@@ -1,4 +1,4 @@
-/** へやを めぐる：スキルを1つえらぶ → 知るカード → 見本（手順を1つずつ）→ 半分見本（ヒント先出し）→ 自分で5問 */
+/** エリアを めぐる：スキルを1つえらぶ → 知るカード → 見本（手順を1つずつ）→ 半分見本（ヒント先出し）→ 自分で5問 */
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronRight } from 'lucide-react';
 import { isMastered } from 'learning-app-kit/review';
@@ -51,7 +51,7 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
   const hint = ex ? `見本の やり方は…「${ex.steps.slice(0, -1).join(' → ') || ex.steps[0]}」。さいごの 1つは 自分で！` : undefined;
   const accent = skill.subject;
   return (
-    <AppShell title={skill.label} subtitle={phase === 'half' ? '半分 見本（ヒントを 見て やってみよう）' : phase === 'own' ? '自分で 5問' : 'へやを めぐる'} onBack={onExit}>
+    <AppShell title={skill.label} subtitle={phase === 'half' ? '半分 見本（ヒントを 見て やってみよう）' : phase === 'own' ? '自分で 5問' : 'エリアを めぐる'} onBack={onExit}>
       <div className="h-full overflow-y-auto">
         {phase === 'card' && card && <KnowCardView card={card} accent={accent} onDone={() => { markKnow(skillId); setPhase(ex ? 'example' : 'half'); }} doneLabel="よんだ！ 見本へ" />}
         {phase === 'example' && ex && <ExampleView ex={ex} accent={accent} onDone={() => setPhase('half')} />}
@@ -62,7 +62,7 @@ const Run1: React.FC<{ skillId: string; onExit: () => void }> = ({ skillId, onEx
           <div className="max-w-xl mx-auto p-5 sm:p-6 pop">
             <div className="nm-panel p-6 sm:p-8 text-center space-y-5">
               <RoomIcon name={skill.module} size="lg" />
-              <h2 className="text-2xl sm:text-3xl font-black text-content leading-snug">「{skill.label}」の へや、<span className="inline-block">見おわったよ！</span></h2>
+              <h2 className="text-2xl sm:text-3xl font-black text-content leading-snug">「{skill.label}」の エリア、<span className="inline-block">見おわったよ！</span></h2>
               <p className="text-xl font-bold text-content">{praiseClear(true)}</p>
               <button onClick={onExit} className="nm-primary min-h-[64px] px-10 text-xl font-black" data-accent={accent}>わざの 一覧へ</button>
             </div>
@@ -83,7 +83,7 @@ export const ExploreScreen: React.FC<{ module?: string; onExit: () => void }> = 
   ];
   const shown = module ? mods.filter(([k]) => k === module) : mods;
   return (
-    <AppShell title="へやを めぐる" subtitle="気になる わざを えらぼう" onBack={onExit}>
+    <AppShell title="エリアを めぐる" subtitle="気になる わざを えらぼう" onBack={onExit}>
       <div className="h-full overflow-y-auto p-4 md:p-6">
         <div className="max-w-5xl mx-auto space-y-10 pb-16">
           {shown.map(([key, name, subj]) => (

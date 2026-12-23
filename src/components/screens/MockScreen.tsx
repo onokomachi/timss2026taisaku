@@ -4,7 +4,7 @@
  * 終わったら「できた問題」「ふりかえる問題」を 1問ずつ 解説つきで 見る（％と点数は 出さない）。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, EyeOff, Flag, ChevronLeft, ChevronRight, ListChecks, CheckCircle2, RotateCcw, Check } from 'lucide-react';
+import { Clock, EyeOff, Flag, ChevronLeft, ChevronRight, ListChecks, CheckCircle2, RotateCcw, Check, Globe2 } from 'lucide-react';
 import { AppShell } from '../shared/AppShell';
 import type { Item } from '../../content/types';
 import { SKILL_BY_ID } from '../../content/skills';
@@ -12,9 +12,11 @@ import { buildMockBlock } from '../../lib/picker';
 import { randomRng } from '../../lib/rng';
 import { emptyResp, hasAnswer, judge, matchDiag, answerText, type Resp } from '../../lib/grade';
 import { recordSet } from '../../lib/record';
+import { useAnswerStore } from '../../store/answerStore';
 import { useProgressStore } from '../../store/progressStore';
 import { QuestionBody } from '../round/QuestionBody';
 import { RichText } from '../figures/RichText';
+import { RoomIcon } from '../ui/RoomIcon';
 
 type Mode = 'math' | 'sci' | 'both';
 interface Q { item: Item; block: 'math' | 'sci' }
@@ -22,7 +24,7 @@ interface Q { item: Item; block: 'math' | 'sci' }
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const blockLabel = (b: 'math' | 'sci') => (b === 'math' ? '算数' : '理科');
 
-export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
+export const MockScreen: React.FC<{ onExit: () => void; onWorld: (subject: 'math' | 'sci') => void }> = ({ onExit, onWorld }) => {
   const [mode, setMode] = useState<Mode | null>(null);
   const [qs, setQs] = useState<Q[]>([]);
   const [phase, setPhase] = useState<'setup' | 'test' | 'review' | 'result' | 'detail'>('setup');
@@ -57,6 +59,9 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
       recorded.current = true;
       for (const b of ['math', 'sci'] as const) {
         const items = qs.map((q, i) => ({ q, i })).filter(({ q }) => q.block === b).map(({ q, i }) => ({ s: q.item.skillId, c: oks[i]! }));
+        // 世界の めやす用（この端末だけ）。半分も 答えていない回は 力の めやすに ならないので 入れない
+        const tried = qs.filter((q, i) => q.block === b && answered(i)).length;
+        if (items.length && tried * 2 >= items.length) useAnswerStore.getState().addMock(b, qs.flatMap((q, i) => (q.block === b ? [{ s: q.item.skillId, l: q.item.level, g: q.item.cog, c: oks[i] ? 1 as const : 0 as const }] : [])));
         if (items.length) recordSet(b === 'math' ? 'mock-math' : 'mock-sci', b === 'math' ? 'mock-math' : 'mock-sci', b === 'math' ? '本番もぎ（算数）' : '本番もぎ（理科）', items);
       }
     }
@@ -165,6 +170,11 @@ export const MockScreen: React.FC<{ onExit: () => void }> = ({ onExit }) => {
             <p className="nm-inset p-4 text-xl font-black text-content">さいごまで やりとおせたね。もんだいを おすと 解説が 出るよ。</p>
             <section><h2 className="text-lg font-black text-emerald-800 mb-3">できた問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{good.length ? good.map((i) => tile(i, true)) : <p className="font-bold text-muted">（つぎは もっと 見つかるよ）</p>}</div></section>
             <section><h2 className="text-lg font-black text-amber-800 mb-3">ふりかえる問題</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{back.length ? back.map((i) => tile(i, false)) : <p className="font-bold text-muted">（ぜんぶ できたよ！）</p>}</div></section>
+            <button onClick={() => onWorld(mode === 'sci' ? 'sci' : 'math')} className="nm-raised w-full text-left whitespace-normal p-4 sm:p-5 flex items-center gap-4">
+              <RoomIcon icon={Globe2} />
+              <span className="flex-1 min-w-0"><span className="block text-xl font-black text-content leading-snug">せかいの 中の どのあたり？</span><span className="block text-sm font-bold text-muted">本番もぎから 出す めやすを 見よう</span></span>
+              <ChevronRight size={24} strokeWidth={3} className="shrink-0 text-brand" aria-hidden />
+            </button>
             <button onClick={onExit} className="nm-primary min-h-[64px] px-12 text-xl font-black">ホームへ</button>
           </div>
         </div>

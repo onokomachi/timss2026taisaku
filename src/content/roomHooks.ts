@@ -1,5 +1,5 @@
 /**
- * 分野（へや）のカードに出す1行の といかけ。キーは skills.ts の module の記号。
+ * 分野（エリア）のカードに出す1行の といかけ。キーは skills.ts の module の記号。
  * その分野の知るカード・問題の中で たしかめられることだけを聞く。答えは書かない。
  */
 export const ROOM_HOOKS: Record<string, string> = {
