@@ -1,6 +1,7 @@
 /** この端末の子どもの設定：いつ やる？・ずかん・見た知るカード・くらべる国（学級ポータルには送らない） */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { studentStorage } from 'learning-app-kit/sync';
 
 export type WhenPlay = 'morning' | 'break' | 'home';
 export const WHEN_LABEL: Record<WhenPlay, string> = { morning: '朝', break: '休み時間', home: '家' };
@@ -36,6 +37,7 @@ export const useProfileStore = create<ProfileState>()(
       },
       markKnow: (skillId) => set((s) => (s.knowSeen.includes(skillId) ? s : { knowSeen: [...s.knowSeen, skillId] })),
     }),
-    { name: 'timss4_profile_v1', version: 1 },
+    // 子どもごとに分けて保存する（1台で番号を変えても まざらない）
+    { name: 'timss4_profile_v1', version: 1, storage: createJSONStorage(() => studentStorage) },
   ),
 );

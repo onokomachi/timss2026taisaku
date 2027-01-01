@@ -3,7 +3,8 @@
  * 「がくしゅうの きろく」の 分析と「世界の めやす」に使う。答えの値・問題の数字は 残さない。
  */
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { studentStorage } from 'learning-app-kit/sync';
 import type { Cog } from '../content/types';
 
 export interface Answer1 {
@@ -38,7 +39,8 @@ export const useAnswerStore = create<AnswerState>()(
         return { answers: [...s.answers, ...list].slice(-MAX), mocks: [...s.mocks, { t, b, items: list }].slice(-MAX_MOCK) };
       }),
     }),
-    { name: 'timss4_answers_v1', version: 1 },
+    // 子どもごとに分けて保存する（1台で番号を変えても まざらない）
+    { name: 'timss4_answers_v1', version: 1, storage: createJSONStorage(() => studentStorage) },
   ),
 );
 
